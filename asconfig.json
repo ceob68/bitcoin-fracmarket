@@ -1,7 +1,7 @@
 {
     "targets": {
-        "lending": {
-            "outFile": "build/BTCLending.wasm"
+        "fracmarket": {
+            "outFile": "build/FracMarket.wasm"
         }
     },
     "options": {

@@ -3,1682 +3,1906 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BTCLend — Native Bitcoin Lending Protocol</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>FracMarket — Bitcoin L1 NFT Fractional Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg:        #080B0F;
-    --bg1:       #0D1117;
-    --bg2:       #111820;
-    --bg3:       #161E28;
-    --border:    #1E2D3D;
-    --border2:   #243040;
-    --orange:    #F7931A;
-    --orange2:   #E8841A;
-    --green:     #00C896;
-    --green2:    #00A87E;
-    --red:       #FF3D5A;
-    --red2:      #D42E47;
-    --yellow:    #FFB800;
-    --blue:      #3B82F6;
-    --text:      #E8EDF3;
-    --text2:     #8B9BB0;
-    --text3:     #4A5A6E;
-    --mono:      'IBM Plex Mono', monospace;
-    --sans:      'Barlow', sans-serif;
-    --display:   'Bebas Neue', cursive;
-  }
-
-  * { margin:0; padding:0; box-sizing:border-box; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    font-size: 14px;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* ── GRID LINES BG ── */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(247,147,26,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(247,147,26,0.03) 1px, transparent 1px);
-    background-size: 60px 60px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* ── GLOW ── */
-  body::after {
-    content: '';
-    position: fixed;
-    top: -200px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 800px;
-    height: 400px;
-    background: radial-gradient(ellipse, rgba(247,147,26,0.06) 0%, transparent 70%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* ── NAV ── */
-  nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(8,11,15,0.92);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
-    padding: 0 24px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .nav-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .nav-logo {
-    width: 32px;
-    height: 32px;
-    background: var(--orange);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--display);
-    font-size: 18px;
-    color: #000;
-    letter-spacing: 0;
-  }
-
-  .nav-title {
-    font-family: var(--display);
-    font-size: 22px;
-    letter-spacing: 2px;
-    color: var(--text);
-  }
-
-  .nav-badge {
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--orange);
-    border: 1px solid var(--orange);
-    padding: 2px 6px;
-    border-radius: 3px;
-    letter-spacing: 1px;
-    margin-left: 4px;
-  }
-
-  .nav-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .nav-stat {
-    text-align: right;
-  }
-
-  .nav-stat-label {
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--text3);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  .nav-stat-value {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--green);
-    font-weight: 600;
-  }
-
-  .connect-btn {
-    background: var(--orange);
-    color: #000;
-    border: none;
-    padding: 8px 18px;
-    border-radius: 6px;
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .connect-btn:hover { background: var(--orange2); transform: translateY(-1px); }
-
-  /* ── TICKER ── */
-  .ticker {
-    background: var(--bg1);
-    border-bottom: 1px solid var(--border);
-    padding: 6px 24px;
-    display: flex;
-    gap: 32px;
-    align-items: center;
-    overflow: hidden;
-    position: relative;
-    z-index: 1;
-  }
-
-  .ticker-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-  }
-
-  .ticker-label {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  .ticker-value {
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .ticker-sep { color: var(--border2); font-size: 16px; }
-
-  /* ── MAIN LAYOUT ── */
-  .main {
-    position: relative;
-    z-index: 1;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 24px;
-    display: grid;
-    grid-template-columns: 1fr 380px;
-    grid-template-rows: auto auto 1fr;
-    gap: 20px;
-  }
-
-  /* ── MARKET OVERVIEW (full width) ── */
-  .market-overview {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
-  }
-
-  .stat-card {
-    background: var(--bg1);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px 20px;
-    position: relative;
-    overflow: hidden;
-    transition: border-color 0.2s;
-  }
-
-  .stat-card:hover { border-color: var(--border2); }
-
-  .stat-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: var(--accent, var(--orange));
-    opacity: 0.6;
-  }
-
-  .stat-card-label {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-
-  .stat-card-value {
-    font-family: var(--display);
-    font-size: 28px;
-    letter-spacing: 1px;
-    color: var(--text);
-    line-height: 1;
-  }
-
-  .stat-card-sub {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text2);
-    margin-top: 4px;
-  }
-
-  /* ── LEFT PANEL ── */
-  .left-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  /* ── PANEL ── */
-  .panel {
-    background: var(--bg1);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .panel-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .panel-title {
-    font-family: var(--display);
-    font-size: 18px;
-    letter-spacing: 2px;
-    color: var(--text);
-  }
-
-  .panel-badge {
-    font-family: var(--mono);
-    font-size: 10px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    letter-spacing: 0.5px;
-  }
-
-  .badge-green { background: rgba(0,200,150,0.1); color: var(--green); border: 1px solid rgba(0,200,150,0.2); }
-  .badge-orange { background: rgba(247,147,26,0.1); color: var(--orange); border: 1px solid rgba(247,147,26,0.2); }
-  .badge-red { background: rgba(255,61,90,0.1); color: var(--red); border: 1px solid rgba(255,61,90,0.2); }
-
-  /* ── TABS ── */
-  .tabs {
-    display: flex;
-    border-bottom: 1px solid var(--border);
-    padding: 0 20px;
-    background: var(--bg2);
-  }
-
-  .tab {
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 0.5px;
-    color: var(--text3);
-    padding: 12px 16px;
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: all 0.2s;
-    background: none;
-    border-left: none;
-    border-right: none;
-    border-top: none;
-  }
-
-  .tab:hover { color: var(--text2); }
-  .tab.active { color: var(--orange); border-bottom-color: var(--orange); }
-
-  .tab-content { display: none; padding: 20px; }
-  .tab-content.active { display: block; }
-
-  /* ── FORM ── */
-  .form-group { margin-bottom: 16px; }
-
-  .form-label {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .form-label span {
-    font-size: 11px;
-    color: var(--text2);
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  .input-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  .input-wrap input {
-    width: 100%;
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 80px 12px 14px;
-    font-family: var(--mono);
-    font-size: 15px;
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.2s;
-  }
-
-  .input-wrap input:focus { border-color: var(--orange); }
-  .input-wrap input::placeholder { color: var(--text3); font-size: 13px; }
-
-  .input-unit {
-    position: absolute;
-    right: 12px;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text3);
-    letter-spacing: 1px;
-  }
-
-  .max-btn {
-    position: absolute;
-    right: 44px;
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--orange);
-    background: rgba(247,147,26,0.1);
-    border: 1px solid rgba(247,147,26,0.2);
-    padding: 2px 6px;
-    border-radius: 3px;
-    cursor: pointer;
-    letter-spacing: 0.5px;
-    transition: all 0.2s;
-  }
-
-  .max-btn:hover { background: rgba(247,147,26,0.2); }
-
-  /* ── INFO ROWS ── */
-  .info-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(30,45,61,0.5);
-  }
-
-  .info-row:last-child { border-bottom: none; }
-
-  .info-key {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text3);
-    letter-spacing: 0.5px;
-  }
-
-  .info-val {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--text2);
-    font-weight: 500;
-  }
-
-  .info-val.green { color: var(--green); }
-  .info-val.orange { color: var(--orange); }
-  .info-val.red { color: var(--red); }
-
-  /* ── ACTION BUTTON ── */
-  .action-btn {
-    width: 100%;
-    padding: 14px;
-    border-radius: 8px;
-    border: none;
-    font-family: var(--mono);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.2s;
-    margin-top: 16px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .action-btn::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
-    pointer-events: none;
-  }
-
-  .btn-green { background: var(--green); color: #000; }
-  .btn-green:hover { background: var(--green2); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,200,150,0.3); }
-
-  .btn-orange { background: var(--orange); color: #000; }
-  .btn-orange:hover { background: var(--orange2); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(247,147,26,0.3); }
-
-  .btn-red { background: var(--red); color: #fff; }
-  .btn-red:hover { background: var(--red2); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(255,61,90,0.3); }
-
-  /* ── HEALTH FACTOR ── */
-  .hf-display {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    margin: 16px 0;
-  }
-
-  .hf-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .hf-label {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-  }
-
-  .hf-value {
-    font-family: var(--display);
-    font-size: 28px;
-    letter-spacing: 1px;
-  }
-
-  .hf-bar-bg {
-    height: 6px;
-    background: var(--bg3);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-
-  .hf-bar-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 0.5s ease;
-    background: linear-gradient(90deg, var(--red) 0%, var(--yellow) 40%, var(--green) 80%);
-  }
-
-  .hf-zones {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 6px;
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--text3);
-    letter-spacing: 0.5px;
-  }
-
-  /* ── MARKETS TABLE ── */
-  .markets-table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  .markets-table th {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    padding: 10px 16px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-
-  .markets-table td {
-    padding: 14px 16px;
-    border-bottom: 1px solid rgba(30,45,61,0.4);
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--text2);
-  }
-
-  .markets-table tr:hover td { background: rgba(255,255,255,0.02); }
-
-  .asset-cell {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .asset-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    flex-shrink: 0;
-  }
-
-  .asset-name {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .asset-sub {
-    font-size: 10px;
-    color: var(--text3);
-    margin-top: 1px;
-  }
-
-  /* ── UTILIZATION BAR ── */
-  .util-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .util-bar-bg {
-    flex: 1;
-    height: 4px;
-    background: var(--bg3);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-
-  .util-bar-fill {
-    height: 100%;
-    border-radius: 2px;
-    background: var(--orange);
-    transition: width 0.5s;
-  }
-
-  /* ── RIGHT PANEL ── */
-  .right-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  /* ── POSITION CARD ── */
-  .position-card {
-    background: var(--bg1);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .position-header {
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg2);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .position-title {
-    font-family: var(--display);
-    font-size: 16px;
-    letter-spacing: 2px;
-  }
-
-  .position-body { padding: 18px; }
-
-  .position-metric {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 14px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .position-metric:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-
-  .metric-label {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-
-  .metric-value {
-    font-family: var(--display);
-    font-size: 22px;
-    letter-spacing: 1px;
-    color: var(--text);
-  }
-
-  .metric-sub {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    text-align: right;
-    margin-top: 2px;
-  }
-
-  /* ── CONTRACT INFO ── */
-  .contract-card {
-    background: var(--bg1);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 18px;
-  }
-
-  .contract-title {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text3);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-
-  .contract-addr {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--orange);
-    word-break: break-all;
-    line-height: 1.6;
-    background: rgba(247,147,26,0.05);
-    border: 1px solid rgba(247,147,26,0.15);
-    border-radius: 6px;
-    padding: 8px 10px;
-  }
-
-  .contract-features {
-    margin-top: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .feature-tag {
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--text3);
-    border: 1px solid var(--border);
-    padding: 3px 8px;
-    border-radius: 4px;
-    letter-spacing: 0.5px;
-  }
-
-  /* ── LIQUIDATION SCANNER ── */
-  .scan-result {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 14px;
-    margin-top: 10px;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text2);
-    display: none;
-  }
-
-  .scan-result.visible { display: block; }
-
-  /* ── TOAST ── */
-  #toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .toast-item {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 16px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--text);
-    max-width: 320px;
-    animation: slideIn 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .toast-item.success { border-color: var(--green); }
-  .toast-item.error { border-color: var(--red); }
-  .toast-item.info { border-color: var(--orange); }
-
-  .toast-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .success .toast-dot { background: var(--green); }
-  .error .toast-dot { background: var(--red); }
-  .info .toast-dot { background: var(--orange); }
-
-  @keyframes slideIn {
-    from { transform: translateX(40px); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-  }
-
-  @keyframes slideOut {
-    from { transform: translateX(0); opacity: 1; }
-    to { transform: translateX(40px); opacity: 0; }
-  }
-
-  /* ── PULSE ANIM ── */
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-  }
-
-  .live-dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-    margin-right: 6px;
-    animation: pulse 2s infinite;
-  }
-
-  /* ── NUMBER COUNTER ANIM ── */
-  .count-up { transition: all 0.5s ease; }
-
-  /* ── DIVIDER ── */
-  .divider {
-    border: none;
-    border-top: 1px solid var(--border);
-    margin: 16px 0;
-  }
-
-  /* ── FOOTER ── */
-  footer {
-    position: relative;
-    z-index: 1;
-    border-top: 1px solid var(--border);
-    padding: 16px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 24px;
-  }
-
-  .footer-left {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text3);
-  }
-
-  .footer-right {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-  }
-
-  .footer-link {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text3);
-    text-decoration: none;
-    letter-spacing: 0.5px;
-    transition: color 0.2s;
-  }
-
-  .footer-link:hover { color: var(--orange); }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 1100px) {
-    .main { grid-template-columns: 1fr; }
-    .right-panel { order: -1; }
-    .market-overview { grid-template-columns: repeat(3, 1fr); }
-  }
-
-  @media (max-width: 600px) {
-    .market-overview { grid-template-columns: repeat(2, 1fr); }
-    nav { padding: 0 12px; }
-    .main { padding: 12px; }
-  }
-
-  /* ── SECTION LABEL ── */
-  .section-eyebrow {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--orange);
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
+:root {
+  --bg: #060809;
+  --bg1: #0a0d10;
+  --bg2: #0f1318;
+  --bg3: #141920;
+  --bg4: #1a2028;
+  --border: rgba(247,147,26,0.12);
+  --border2: rgba(255,255,255,0.06);
+  --orange: #F7931A;
+  --orange2: #ff8c00;
+  --green: #00C896;
+  --red: #FF3D5A;
+  --blue: #3B82F6;
+  --cyan: #06b6d4;
+  --purple: #8b5cf6;
+  --text: #e8eaed;
+  --text2: #8a9ab0;
+  --text3: #4a5568;
+  --mono: 'Space Mono', monospace;
+  --display: 'Syne', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--display);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* SCANLINE OVERLAY */
+body::before{
+  content:'';
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ANIMATED GRID BG */
+body::after{
+  content:'';
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background-image:
+    linear-gradient(rgba(247,147,26,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(247,147,26,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;
+  z-index:0;
+  animation:gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+
+/* TICKER BAR */
+.ticker-bar{
+  background:rgba(247,147,26,0.06);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;
+  height:32px;
+  display:flex;
+  align-items:center;
+  gap:0;
+  overflow:hidden;
+  position:relative;
+  z-index:10;
+}
+.ticker-track{
+  display:flex;
+  gap:48px;
+  animation:ticker 40s linear infinite;
+  white-space:nowrap;
+}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--text2);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.ticker-item span.up{color:var(--green);}
+.ticker-item span.down{color:var(--red);}
+.ticker-item strong{color:var(--text);}
+
+/* HEADER */
+header{
+  position:sticky;top:0;
+  background:rgba(6,8,9,0.95);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  z-index:100;
+  padding:0 24px;
+  height:60px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.logo{
+  display:flex;align-items:center;gap:12px;
+}
+.logo-icon{
+  width:34px;height:34px;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+  box-shadow:0 0 20px rgba(247,147,26,0.4);
+}
+.logo-text{
+  font-size:18px;font-weight:800;
+  letter-spacing:-0.5px;
+}
+.logo-text span{color:var(--orange);}
+.logo-sub{
+  font-family:var(--mono);
+  font-size:9px;
+  color:var(--text3);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-top:1px;
+}
+nav{display:flex;gap:4px;}
+.nav-btn{
+  background:transparent;
+  border:none;
+  color:var(--text2);
+  font-family:var(--display);
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:0.5px;
+  padding:6px 14px;
+  border-radius:6px;
+  cursor:pointer;
+  transition:all 0.2s;
+  text-transform:uppercase;
+}
+.nav-btn:hover,.nav-btn.active{
+  background:rgba(247,147,26,0.1);
+  color:var(--orange);
+}
+.header-right{
+  display:flex;align-items:center;gap:12px;
+}
+.contract-badge{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--text3);
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:5px 10px;
+  display:flex;align-items:center;gap:6px;
+}
+.contract-badge .dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 6px var(--green);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.connect-btn{
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  border:none;
+  color:#000;
+  font-family:var(--display);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:0.5px;
+  padding:8px 18px;
+  border-radius:7px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.2s;
+  box-shadow:0 0 16px rgba(247,147,26,0.3);
+}
+.connect-btn:hover{
+  box-shadow:0 0 24px rgba(247,147,26,0.5);
+  transform:translateY(-1px);
+}
+
+/* STATS STRIP */
+.stats-strip{
+  background:var(--bg1);
+  border-bottom:1px solid var(--border2);
+  padding:0 24px;
+  display:flex;
+  align-items:center;
+  gap:0;
+  overflow-x:auto;
+  position:relative;
+  z-index:9;
+}
+.stats-strip::-webkit-scrollbar{display:none;}
+.stat-item{
+  padding:10px 24px 10px 0;
+  display:flex;flex-direction:column;gap:2px;
+  border-right:1px solid var(--border2);
+  margin-right:24px;
+  min-width:fit-content;
+}
+.stat-item:last-child{border-right:none;}
+.stat-label{
+  font-family:var(--mono);
+  font-size:9px;
+  color:var(--text3);
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+.stat-value{
+  font-family:var(--mono);
+  font-size:14px;
+  color:var(--text);
+  font-weight:700;
+}
+.stat-value.orange{color:var(--orange);}
+.stat-value.green{color:var(--green);}
+.stat-value.blue{color:var(--blue);}
+
+/* MAIN LAYOUT */
+.main{
+  display:grid;
+  grid-template-columns:1fr 380px;
+  height:calc(100vh - 92px - 32px);
+  position:relative;
+  z-index:1;
+}
+
+/* LEFT PANEL */
+.left-panel{
+  border-right:1px solid var(--border2);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* FILTER BAR */
+.filter-bar{
+  padding:14px 20px;
+  border-bottom:1px solid var(--border2);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.filter-title{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--text2);
+  margin-right:4px;
+}
+.filter-btn{
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  color:var(--text2);
+  font-family:var(--mono);
+  font-size:10px;
+  padding:5px 12px;
+  border-radius:5px;
+  cursor:pointer;
+  transition:all 0.2s;
+  letter-spacing:0.5px;
+}
+.filter-btn:hover,.filter-btn.active{
+  background:rgba(247,147,26,0.12);
+  border-color:var(--orange);
+  color:var(--orange);
+}
+.filter-count{
+  background:rgba(247,147,26,0.2);
+  color:var(--orange);
+  border-radius:10px;
+  padding:1px 6px;
+  font-size:9px;
+  font-family:var(--mono);
+  margin-left:4px;
+}
+.filter-spacer{flex:1;}
+.sort-select{
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  color:var(--text2);
+  font-family:var(--mono);
+  font-size:10px;
+  padding:5px 10px;
+  border-radius:5px;
+  cursor:pointer;
+  outline:none;
+}
+
+/* NFT GRID */
+.nft-grid{
+  flex:1;
+  overflow-y:auto;
+  padding:16px 20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:12px;
+  align-content:start;
+}
+.nft-grid::-webkit-scrollbar{width:4px;}
+.nft-grid::-webkit-scrollbar-track{background:transparent;}
+.nft-grid::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* NFT CARD */
+.nft-card{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:all 0.25s;
+  position:relative;
+}
+.nft-card:hover{
+  border-color:rgba(247,147,26,0.4);
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(0,0,0,0.4),0 0 0 1px rgba(247,147,26,0.15);
+}
+.nft-card.selected{
+  border-color:var(--orange);
+  box-shadow:0 0 0 1px var(--orange),0 8px 32px rgba(247,147,26,0.2);
+}
+.nft-art{
+  width:100%;
+  aspect-ratio:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  position:relative;
+  overflow:hidden;
+}
+.nft-art-bg{
+  position:absolute;inset:0;
+  opacity:0.15;
+}
+.nft-status-badge{
+  position:absolute;
+  top:8px;right:8px;
+  font-family:var(--mono);
+  font-size:8px;
+  letter-spacing:1px;
+  padding:3px 8px;
+  border-radius:4px;
+  font-weight:700;
+  text-transform:uppercase;
+}
+.badge-listed{background:rgba(59,130,246,0.2);color:var(--blue);border:1px solid rgba(59,130,246,0.3);}
+.badge-frac{background:rgba(139,92,246,0.2);color:var(--purple);border:1px solid rgba(139,92,246,0.3);}
+.badge-owned{background:rgba(0,200,150,0.2);color:var(--green);border:1px solid rgba(0,200,150,0.3);}
+.badge-mint{background:rgba(247,147,26,0.2);color:var(--orange);border:1px solid rgba(247,147,26,0.3);}
+
+.nft-info{
+  padding:10px 12px;
+  border-top:1px solid var(--border2);
+}
+.nft-id{
+  font-family:var(--mono);
+  font-size:9px;
+  color:var(--text3);
+  margin-bottom:3px;
+  letter-spacing:0.5px;
+}
+.nft-name{
+  font-size:12px;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:6px;
+}
+.nft-price-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+}
+.nft-price{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--orange);
+  font-weight:700;
+}
+.nft-price-label{
+  font-family:var(--mono);
+  font-size:9px;
+  color:var(--text3);
+}
+
+/* FRACTION BAR */
+.frac-bar-container{
+  padding:6px 12px 10px;
+}
+.frac-bar-label{
+  font-family:var(--mono);
+  font-size:8px;
+  color:var(--text3);
+  margin-bottom:4px;
+  display:flex;justify-content:space-between;
+}
+.frac-bar{
+  height:4px;
+  background:var(--bg4);
+  border-radius:2px;
+  overflow:hidden;
+  display:flex;
+}
+.frac-bar-fill{
+  height:100%;
+  border-radius:2px;
+  transition:width 0.5s ease;
+}
+
+/* RIGHT PANEL */
+.right-panel{
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:var(--bg1);
+}
+
+/* PANEL TABS */
+.panel-tabs{
+  display:flex;
+  border-bottom:1px solid var(--border2);
+  padding:0 16px;
+}
+.panel-tab{
+  background:none;
+  border:none;
+  color:var(--text3);
+  font-family:var(--display);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.5px;
+  padding:12px 12px;
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all 0.2s;
+  text-transform:uppercase;
+}
+.panel-tab:hover,.panel-tab.active{
+  color:var(--orange);
+  border-bottom-color:var(--orange);
+}
+
+/* SELECTED NFT DISPLAY */
+.selected-nft{
+  padding:16px;
+  border-bottom:1px solid var(--border2);
+}
+.selected-nft-art{
+  width:100%;
+  height:160px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:64px;
+  margin-bottom:12px;
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--border2);
+}
+.selected-nft-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:12px;
+}
+.selected-nft-name{
+  font-size:16px;font-weight:800;
+  letter-spacing:-0.3px;
+}
+.selected-nft-id{
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--text3);
+  margin-top:2px;
+}
+.selected-nft-status{
+  font-family:var(--mono);
+  font-size:10px;
+  padding:4px 10px;
+  border-radius:5px;
+}
+
+/* OWNERSHIP VIZ */
+.ownership-section{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:8px;
+  padding:12px;
+  margin-bottom:10px;
+}
+.ownership-title{
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:1.5px;
+  color:var(--text3);
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+.ownership-bar{
+  height:8px;
+  border-radius:4px;
+  overflow:hidden;
+  display:flex;
+  margin-bottom:8px;
+  background:var(--bg4);
+}
+.ownership-segment{
+  height:100%;
+  transition:width 0.5s ease;
+}
+.ownership-legend{
+  display:flex;gap:12px;flex-wrap:wrap;
+}
+.legend-item{
+  display:flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:9px;color:var(--text2);
+}
+.legend-dot{width:8px;height:8px;border-radius:2px;}
+
+/* FRACTION STATS */
+.frac-stats-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+.frac-stat-box{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:7px;
+  padding:10px;
+}
+.frac-stat-box .label{
+  font-family:var(--mono);
+  font-size:8px;
+  color:var(--text3);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:4px;
+}
+.frac-stat-box .value{
+  font-family:var(--mono);
+  font-size:14px;
+  font-weight:700;
+  color:var(--text);
+}
+.frac-stat-box .value.orange{color:var(--orange);}
+.frac-stat-box .value.green{color:var(--green);}
+.frac-stat-box .value.purple{color:var(--purple);}
+
+/* ACTION PANEL */
+.action-panel{
+  flex:1;
+  overflow-y:auto;
+  padding:16px;
+}
+.action-panel::-webkit-scrollbar{width:3px;}
+.action-panel::-webkit-scrollbar-thumb{background:var(--border);}
+
+.action-section{
+  margin-bottom:16px;
+}
+.action-section-title{
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:2px;
+  color:var(--text3);
+  text-transform:uppercase;
+  margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.action-section-title::after{
+  content:'';flex:1;height:1px;
+  background:var(--border2);
+}
+
+.input-group{
+  margin-bottom:10px;
+}
+.input-label{
+  font-family:var(--mono);
+  font-size:9px;
+  color:var(--text3);
+  letter-spacing:0.5px;
+  margin-bottom:5px;
+  display:flex;justify-content:space-between;
+}
+.input-label span{color:var(--text2);}
+.input-wrap{
+  position:relative;
+  display:flex;align-items:center;
+}
+.input-wrap input{
+  width:100%;
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:13px;
+  padding:10px 50px 10px 12px;
+  border-radius:7px;
+  outline:none;
+  transition:border-color 0.2s;
+}
+.input-wrap input:focus{border-color:rgba(247,147,26,0.4);}
+.input-wrap input::placeholder{color:var(--text3);}
+.input-suffix{
+  position:absolute;right:12px;
+  font-family:var(--mono);font-size:10px;
+  color:var(--text3);pointer-events:none;
+}
+.max-btn{
+  position:absolute;right:12px;
+  background:rgba(247,147,26,0.1);
+  border:none;
+  color:var(--orange);
+  font-family:var(--mono);
+  font-size:9px;
+  padding:3px 7px;
+  border-radius:4px;
+  cursor:pointer;
+  letter-spacing:0.5px;
+}
+
+/* BUTTONS */
+.btn-primary{
+  width:100%;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  border:none;
+  color:#000;
+  font-family:var(--display);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1px;
+  padding:12px;
+  border-radius:8px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.2s;
+  box-shadow:0 4px 16px rgba(247,147,26,0.25);
+  margin-bottom:8px;
+}
+.btn-primary:hover{
+  box-shadow:0 4px 24px rgba(247,147,26,0.45);
+  transform:translateY(-1px);
+}
+.btn-primary:disabled{
+  opacity:0.4;cursor:not-allowed;transform:none;
+}
+.btn-secondary{
+  width:100%;
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  color:var(--text2);
+  font-family:var(--display);
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:0.5px;
+  padding:11px;
+  border-radius:8px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.2s;
+  margin-bottom:8px;
+}
+.btn-secondary:hover{
+  border-color:rgba(247,147,26,0.3);
+  color:var(--orange);
+}
+.btn-green{
+  background:linear-gradient(135deg,var(--green),#00a87a);
+  border:none;
+  color:#000;
+  font-family:var(--display);
+  font-size:12px;font-weight:700;
+  letter-spacing:1px;
+  padding:12px;
+  border-radius:8px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.2s;
+  width:100%;
+  margin-bottom:8px;
+  box-shadow:0 4px 16px rgba(0,200,150,0.2);
+}
+.btn-green:hover{box-shadow:0 4px 24px rgba(0,200,150,0.4);transform:translateY(-1px);}
+.btn-purple{
+  background:linear-gradient(135deg,var(--purple),#7c3aed);
+  border:none;
+  color:#fff;
+  font-family:var(--display);
+  font-size:12px;font-weight:700;
+  letter-spacing:1px;
+  padding:12px;
+  border-radius:8px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.2s;
+  width:100%;
+  margin-bottom:8px;
+  box-shadow:0 4px 16px rgba(139,92,246,0.2);
+}
+.btn-purple:hover{box-shadow:0 4px 24px rgba(139,92,246,0.4);transform:translateY(-1px);}
+.btn-red{
+  background:linear-gradient(135deg,var(--red),#cc1a2e);
+  border:none;
+  color:#fff;
+  font-family:var(--display);
+  font-size:12px;font-weight:700;
+  letter-spacing:1px;
+  padding:12px;
+  border-radius:8px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.2s;
+  width:100%;
+  margin-bottom:8px;
+  box-shadow:0 4px 16px rgba(255,61,90,0.2);
+}
+.btn-red:hover{box-shadow:0 4px 24px rgba(255,61,90,0.4);transform:translateY(-1px);}
+
+/* PRICE INFO ROW */
+.price-info{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:7px;
+  padding:10px 12px;
+  margin-bottom:10px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.price-row{
+  display:flex;justify-content:space-between;align-items:center;
+}
+.price-row .label{
+  font-family:var(--mono);font-size:10px;color:var(--text3);
+}
+.price-row .value{
+  font-family:var(--mono);font-size:11px;color:var(--text2);
+}
+.price-row .value.orange{color:var(--orange);}
+.price-row .value.green{color:var(--green);}
+.price-row.total{
+  border-top:1px solid var(--border2);
+  padding-top:6px;
+  margin-top:2px;
+}
+.price-row.total .label{color:var(--text2);}
+.price-row.total .value{color:var(--text);font-size:13px;}
+
+/* RECONSTITUTE PROGRESS */
+.reconstitute-progress{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:8px;
+  padding:14px;
+  margin-bottom:10px;
+}
+.recon-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;
+}
+.recon-title{
+  font-family:var(--mono);font-size:10px;
+  color:var(--text2);letter-spacing:0.5px;
+}
+.recon-pct{
+  font-family:var(--mono);font-size:18px;font-weight:700;
+  color:var(--purple);
+}
+.recon-bar{
+  height:10px;
+  background:var(--bg4);
+  border-radius:5px;
+  overflow:hidden;
+  margin-bottom:8px;
+}
+.recon-fill{
+  height:100%;
+  border-radius:5px;
+  background:linear-gradient(90deg,var(--purple),var(--cyan));
+  transition:width 0.5s ease;
+  box-shadow:0 0 10px rgba(139,92,246,0.5);
+}
+.recon-note{
+  font-family:var(--mono);font-size:9px;
+  color:var(--text3);
+  text-align:center;
+}
+
+/* FRACTION ORDER BOOK */
+.order-book{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:8px;
+  overflow:hidden;
+  margin-bottom:10px;
+}
+.ob-header{
+  padding:8px 12px;
+  border-bottom:1px solid var(--border2);
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  font-family:var(--mono);font-size:9px;
+  color:var(--text3);letter-spacing:0.5px;
+  text-transform:uppercase;
+}
+.ob-row{
+  padding:5px 12px;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  font-family:var(--mono);font-size:10px;
+  transition:background 0.15s;
+  position:relative;
+}
+.ob-row:hover{background:rgba(255,255,255,0.02);}
+.ob-row .ob-fill{
+  position:absolute;right:0;top:0;bottom:0;
+  opacity:0.07;
+  transition:width 0.3s;
+}
+.ob-row.sell .price{color:var(--red);}
+.ob-row.buy .price{color:var(--green);}
+.ob-row.sell .ob-fill{background:var(--red);}
+.ob-row.buy .ob-fill{background:var(--green);}
+.ob-spread{
+  padding:5px 12px;
+  text-align:center;
+  font-family:var(--mono);font-size:9px;
+  color:var(--text3);
+  border-top:1px solid var(--border2);
+  border-bottom:1px solid var(--border2);
+  background:var(--bg3);
+}
+
+/* MINT SECTION */
+.mint-nft-art{
+  width:100%;height:120px;
+  border-radius:8px;
+  background:linear-gradient(135deg,var(--bg3),var(--bg4));
+  border:2px dashed var(--border);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:6px;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.mint-nft-art:hover{border-color:var(--orange);background:rgba(247,147,26,0.04);}
+.mint-nft-art .icon{font-size:28px;}
+.mint-nft-art .text{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.5px;}
+
+/* ACTIVITY FEED */
+.activity-feed{
+  padding:0 16px 16px;
+}
+.activity-title{
+  font-family:var(--mono);font-size:9px;letter-spacing:2px;
+  color:var(--text3);text-transform:uppercase;
+  padding:12px 0 8px;
+  border-top:1px solid var(--border2);
+  display:flex;align-items:center;gap:8px;
+}
+.activity-title::after{content:'';flex:1;height:1px;background:var(--border2);}
+.activity-item{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 0;
+  border-bottom:1px solid var(--border2);
+  font-family:var(--mono);font-size:10px;
+}
+.activity-item:last-child{border-bottom:none;}
+.activity-icon{
+  width:28px;height:28px;
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;
+  flex-shrink:0;
+}
+.act-mint{background:rgba(247,147,26,0.1);}
+.act-sell{background:rgba(59,130,246,0.1);}
+.act-frac{background:rgba(139,92,246,0.1);}
+.act-buy{background:rgba(0,200,150,0.1);}
+.activity-body{flex:1;}
+.activity-action{color:var(--text2);font-size:10px;}
+.activity-detail{color:var(--text3);font-size:9px;margin-top:1px;}
+.activity-time{color:var(--text3);font-size:9px;flex-shrink:0;}
+
+/* ALERT BOX */
+.alert-box{
+  padding:10px 12px;
+  border-radius:7px;
+  font-family:var(--mono);font-size:10px;
+  margin-bottom:10px;
+  display:flex;gap:8px;align-items:flex-start;
+  line-height:1.5;
+}
+.alert-info{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);color:rgba(59,130,246,0.9);}
+.alert-warning{background:rgba(247,147,26,0.08);border:1px solid rgba(247,147,26,0.2);color:rgba(247,147,26,0.9);}
+.alert-success{background:rgba(0,200,150,0.08);border:1px solid rgba(0,200,150,0.2);color:rgba(0,200,150,0.9);}
+
+/* WALLET MODAL */
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.8);
+  backdrop-filter:blur(8px);
+  z-index:999;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:28px;
+  width:360px;
+  transform:translateY(16px);
+  transition:transform 0.3s;
+  box-shadow:0 32px 80px rgba(0,0,0,0.6);
+}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-title{
+  font-size:20px;font-weight:800;
+  margin-bottom:6px;
+  letter-spacing:-0.5px;
+}
+.modal-sub{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:20px;}
+.wallet-option{
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:14px 16px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;
+  transition:all 0.2s;
+  margin-bottom:10px;
+}
+.wallet-option:hover{border-color:var(--orange);background:rgba(247,147,26,0.05);}
+.wallet-option .w-icon{font-size:22px;}
+.wallet-option .w-name{font-weight:700;font-size:14px;}
+.wallet-option .w-desc{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;}
+.modal-close{
+  position:absolute;top:20px;right:20px;
+  background:none;border:none;
+  color:var(--text3);font-size:18px;cursor:pointer;
+}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px 18px;
+  font-family:var(--mono);font-size:11px;
+  display:flex;align-items:center;gap:10px;
+  z-index:9999;
+  transform:translateX(120%);
+  transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  max-width:320px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+}
+.toast.show{transform:translateX(0);}
+.toast-icon{font-size:16px;}
+.toast-msg{color:var(--text);}
+.toast-sub{color:var(--text3);font-size:9px;margin-top:2px;}
+
+/* EMPTY STATE */
+.empty-state{
+  grid-column:1/-1;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:60px 20px;
+  gap:12px;
+}
+.empty-icon{font-size:48px;opacity:0.3;}
+.empty-text{font-family:var(--mono);font-size:12px;color:var(--text3);text-align:center;}
+
+/* ANIMATIONS */
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.nft-card{animation:fadeInUp 0.4s ease both;}
+.nft-card:nth-child(1){animation-delay:0.0s}
+.nft-card:nth-child(2){animation-delay:0.05s}
+.nft-card:nth-child(3){animation-delay:0.1s}
+.nft-card:nth-child(4){animation-delay:0.15s}
+.nft-card:nth-child(5){animation-delay:0.2s}
+.nft-card:nth-child(6){animation-delay:0.25s}
+
+@keyframes glow{
+  0%,100%{box-shadow:0 0 10px rgba(247,147,26,0.2)}
+  50%{box-shadow:0 0 24px rgba(247,147,26,0.5)}
+}
+
+/* SCROLLBAR GLOBAL */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .main{grid-template-columns:1fr;height:auto;}
+  .right-panel{display:none;}
+}
 </style>
 </head>
 <body>
 
-<!-- NAV -->
-<nav>
-  <div class="nav-brand">
-    <div class="nav-logo">₿</div>
-    <span class="nav-title">BTCLEND</span>
-    <span class="nav-badge">OP_NET L1</span>
-  </div>
-  <div class="nav-right">
-    <div class="nav-stat">
-      <div class="nav-stat-label">BTC Price</div>
-      <div class="nav-stat-value" id="btcPrice">$84,320</div>
-    </div>
-    <div class="nav-stat">
-      <div class="nav-stat-label">Network</div>
-      <div class="nav-stat-value"><span class="live-dot"></span>Bitcoin L1</div>
-    </div>
-    <button class="connect-btn" onclick="connectWallet()">Connect Wallet</button>
-  </div>
-</nav>
-
 <!-- TICKER -->
-<div class="ticker">
-  <div class="ticker-item">
-    <span class="ticker-label">Supply APY</span>
-    <span class="ticker-value" style="color:var(--green)">3.42%</span>
+<div class="ticker-bar">
+  <div class="ticker-track" id="tickerTrack">
+    <div class="ticker-item">BTC/USD <strong id="btcPrice">$84,231</strong> <span class="up">▲ +2.34%</span></div>
+    <div class="ticker-item">FRACMARKET CONTRACT <strong>opt1sqq...h8u</strong> <span class="up">● LIVE</span></div>
+    <div class="ticker-item">TOTAL NFTS MINTED <strong id="t1">0</strong></div>
+    <div class="ticker-item">FRACTIONS TRADED <strong id="t2">0</strong></div>
+    <div class="ticker-item">BITCOIN BLOCK <strong id="blockNum">878,241</strong></div>
+    <div class="ticker-item">OP_NET PROTOCOL <strong>ACTIVE</strong> <span class="up">●</span></div>
+    <div class="ticker-item">FIRST NFT FRACTIONALIZATION <strong>BITCOIN L1</strong></div>
+    <!-- duplicate for seamless loop -->
+    <div class="ticker-item">BTC/USD <strong>$84,231</strong> <span class="up">▲ +2.34%</span></div>
+    <div class="ticker-item">FRACMARKET CONTRACT <strong>opt1sqq...h8u</strong> <span class="up">● LIVE</span></div>
+    <div class="ticker-item">TOTAL NFTS MINTED <strong>0</strong></div>
+    <div class="ticker-item">FRACTIONS TRADED <strong>0</strong></div>
+    <div class="ticker-item">BITCOIN BLOCK <strong>878,241</strong></div>
+    <div class="ticker-item">OP_NET PROTOCOL <strong>ACTIVE</strong> <span class="up">●</span></div>
+    <div class="ticker-item">FIRST NFT FRACTIONALIZATION <strong>BITCOIN L1</strong></div>
   </div>
-  <span class="ticker-sep">|</span>
-  <div class="ticker-item">
-    <span class="ticker-label">Borrow APY</span>
-    <span class="ticker-value" style="color:var(--orange)">5.18%</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">◈</div>
+    <div>
+      <div class="logo-text">Frac<span>Market</span></div>
+      <div class="logo-sub">Bitcoin L1 · OP_NET</div>
+    </div>
   </div>
-  <span class="ticker-sep">|</span>
-  <div class="ticker-item">
-    <span class="ticker-label">LTV</span>
-    <span class="ticker-value" style="color:var(--text)">75%</span>
+  <nav>
+    <button class="nav-btn active" onclick="switchView('gallery')">Gallery</button>
+    <button class="nav-btn" onclick="switchView('mint')">Mint NFT</button>
+    <button class="nav-btn" onclick="switchView('fractions')">Fractions</button>
+    <button class="nav-btn" onclick="switchView('portfolio')">Portfolio</button>
+  </nav>
+  <div class="header-right">
+    <div class="contract-badge">
+      <div class="dot"></div>
+      <span>opt1sqqkutp9...h8u</span>
+    </div>
+    <button class="connect-btn" onclick="openWallet()">Connect Wallet</button>
   </div>
-  <span class="ticker-sep">|</span>
-  <div class="ticker-item">
-    <span class="ticker-label">Liq. Threshold</span>
-    <span class="ticker-value" style="color:var(--text)">80%</span>
+</header>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-label">BTC Price</div>
+    <div class="stat-value orange" id="statBtcPrice">$84,231</div>
   </div>
-  <span class="ticker-sep">|</span>
-  <div class="ticker-item">
-    <span class="ticker-label">Liq. Bonus</span>
-    <span class="ticker-value" style="color:var(--yellow)">5%</span>
+  <div class="stat-item">
+    <div class="stat-label">Total NFTs</div>
+    <div class="stat-value" id="statTotalNFTs">0</div>
   </div>
-  <span class="ticker-sep">|</span>
-  <div class="ticker-item">
-    <span class="ticker-label">Total Supplied</span>
-    <span class="ticker-value" style="color:var(--text)" id="tickerSupply">0.000 BTC</span>
+  <div class="stat-item">
+    <div class="stat-label">Fractionalized</div>
+    <div class="stat-value purple" id="statFrac">0</div>
   </div>
-  <span class="ticker-sep">|</span>
-  <div class="ticker-item">
-    <span class="ticker-label">Utilization</span>
-    <span class="ticker-value" style="color:var(--text)" id="tickerUtil">0%</span>
+  <div class="stat-item">
+    <div class="stat-label">Listed NFTs</div>
+    <div class="stat-value blue" id="statListed">0</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Volume (24h)</div>
+    <div class="stat-value green">0.000 BTC</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Protocol Fee</div>
+    <div class="stat-value">1.00%</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Fracs / NFT</div>
+    <div class="stat-value orange">1,000,000</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Network</div>
+    <div class="stat-value green">Bitcoin L1</div>
   </div>
 </div>
 
 <!-- MAIN -->
-<div class="main">
+<div class="main" id="mainLayout">
 
-  <!-- MARKET OVERVIEW -->
-  <div class="market-overview">
-    <div class="stat-card" style="--accent:var(--green)">
-      <div class="stat-card-label">Total Supplied</div>
-      <div class="stat-card-value count-up" id="statSupply">0.000</div>
-      <div class="stat-card-sub" id="statSupplyUsd">$0.00 USD</div>
+  <!-- LEFT: NFT GALLERY -->
+  <div class="left-panel" id="galleryView">
+    <div class="filter-bar">
+      <span class="filter-title">Filter</span>
+      <button class="filter-btn active" onclick="filterNFTs('all',this)">All <span class="filter-count" id="cAll">0</span></button>
+      <button class="filter-btn" onclick="filterNFTs('listed',this)">Listed <span class="filter-count" id="cListed">0</span></button>
+      <button class="filter-btn" onclick="filterNFTs('fractionalized',this)">Fractionalized <span class="filter-count" id="cFrac">0</span></button>
+      <button class="filter-btn" onclick="filterNFTs('owned',this)">Mine <span class="filter-count" id="cMine">0</span></button>
+      <div class="filter-spacer"></div>
+      <select class="sort-select" onchange="sortNFTs(this.value)">
+        <option value="recent">Most Recent</option>
+        <option value="price_asc">Price: Low→High</option>
+        <option value="price_desc">Price: High→Low</option>
+        <option value="fracs">Most Fractionalized</option>
+      </select>
     </div>
-    <div class="stat-card" style="--accent:var(--orange)">
-      <div class="stat-card-label">Total Borrowed</div>
-      <div class="stat-card-value count-up" id="statBorrow">0.000</div>
-      <div class="stat-card-sub" id="statBorrowUsd">$0.00 USD</div>
-    </div>
-    <div class="stat-card" style="--accent:var(--blue)">
-      <div class="stat-card-label">Available Liquidity</div>
-      <div class="stat-card-value count-up" id="statAvail">0.000</div>
-      <div class="stat-card-sub">Ready to borrow</div>
-    </div>
-    <div class="stat-card" style="--accent:var(--yellow)">
-      <div class="stat-card-label">Utilization Rate</div>
-      <div class="stat-card-value count-up" id="statUtil">0%</div>
-      <div class="stat-card-sub">Pool efficiency</div>
-    </div>
-    <div class="stat-card" style="--accent:var(--red)">
-      <div class="stat-card-label">Protocol Fees</div>
-      <div class="stat-card-value count-up" id="statFees">0.000</div>
-      <div class="stat-card-sub">Accumulated</div>
-    </div>
-  </div>
-
-  <!-- LEFT: ACTIONS + MARKETS -->
-  <div class="left-panel">
-
-    <!-- ACTION PANEL -->
-    <div class="panel">
-      <div class="panel-header">
-        <span class="panel-title">LENDING DESK</span>
-        <span class="panel-badge badge-green">● LIVE ON BITCOIN L1</span>
+    <div class="nft-grid" id="nftGrid">
+      <div class="empty-state">
+        <div class="empty-icon">◈</div>
+        <div class="empty-text">No NFTs yet. Be the first to mint<br>a Bitcoin L1 native NFT.</div>
       </div>
-
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('supply')">Supply</button>
-        <button class="tab" onclick="switchTab('borrow')">Borrow</button>
-        <button class="tab" onclick="switchTab('repay')">Repay</button>
-        <button class="tab" onclick="switchTab('liquidate')">Liquidate</button>
-      </div>
-
-      <!-- SUPPLY TAB -->
-      <div class="tab-content active" id="tab-supply">
-        <div class="form-group">
-          <div class="form-label">
-            Deposit Amount
-            <span>Balance: — BTC</span>
-          </div>
-          <div class="input-wrap">
-            <input type="number" id="supplyAmount" placeholder="0.00000000" step="0.001" min="0">
-            <span class="max-btn" onclick="setMax('supplyAmount')">MAX</span>
-            <span class="input-unit">BTC</span>
-          </div>
-        </div>
-
-        <div class="info-row">
-          <span class="info-key">Supply APY</span>
-          <span class="info-val green">3.42%</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Collateral Factor</span>
-          <span class="info-val orange">75% LTV</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Max Borrow Power</span>
-          <span class="info-val" id="supplyMaxBorrow">— BTC</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Protocol</span>
-          <span class="info-val">BTCLend · OP_NET</span>
-        </div>
-
-        <button class="action-btn btn-green" onclick="execDeposit()">
-          Supply BTC
-        </button>
-
-        <hr class="divider">
-
-        <div class="form-group">
-          <div class="form-label">
-            Withdraw Amount
-            <span>Deposited: <span id="myDeposit">—</span> BTC</span>
-          </div>
-          <div class="input-wrap">
-            <input type="number" id="withdrawAmount" placeholder="0.00000000" step="0.001" min="0">
-            <span class="max-btn" onclick="setMax('withdrawAmount')">MAX</span>
-            <span class="input-unit">BTC</span>
-          </div>
-        </div>
-
-        <button class="action-btn btn-orange" onclick="execWithdraw()">
-          Withdraw BTC
-        </button>
-      </div>
-
-      <!-- BORROW TAB -->
-      <div class="tab-content" id="tab-borrow">
-        <div class="hf-display">
-          <div class="hf-header">
-            <span class="hf-label">Health Factor</span>
-            <span class="hf-value" id="hfValue" style="color:var(--green)">∞</span>
-          </div>
-          <div class="hf-bar-bg">
-            <div class="hf-bar-fill" id="hfBar" style="width:100%"></div>
-          </div>
-          <div class="hf-zones">
-            <span style="color:var(--red)">◆ LIQUIDATION &lt;1.0</span>
-            <span style="color:var(--yellow)">◆ RISKY 1.0–1.5</span>
-            <span style="color:var(--green)">◆ SAFE &gt;1.5</span>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <div class="form-label">
-            Borrow Amount
-            <span>Max: <span id="maxBorrowDisplay">—</span> BTC</span>
-          </div>
-          <div class="input-wrap">
-            <input type="number" id="borrowAmount" placeholder="0.00000000" step="0.001" min="0">
-            <span class="max-btn" onclick="setMax('borrowAmount')">MAX</span>
-            <span class="input-unit">BTC</span>
-          </div>
-        </div>
-
-        <div class="info-row">
-          <span class="info-key">Borrow APR</span>
-          <span class="info-val orange">5.18%</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Interest Model</span>
-          <span class="info-val">Per-Block Accrual</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Liq. Threshold</span>
-          <span class="info-val red">80% LTV</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Current Debt</span>
-          <span class="info-val" id="currentDebt">0.000 BTC</span>
-        </div>
-
-        <button class="action-btn btn-orange" onclick="execBorrow()">
-          Borrow BTC
-        </button>
-      </div>
-
-      <!-- REPAY TAB -->
-      <div class="tab-content" id="tab-repay">
-        <div class="form-group">
-          <div class="form-label">
-            Repay Amount
-            <span>Outstanding: <span id="outstandingDebt">—</span> BTC</span>
-          </div>
-          <div class="input-wrap">
-            <input type="number" id="repayAmount" placeholder="0.00000000" step="0.001" min="0">
-            <span class="max-btn" onclick="setMax('repayAmount')">MAX</span>
-            <span class="input-unit">BTC</span>
-          </div>
-        </div>
-
-        <div class="info-row">
-          <span class="info-key">Protocol Fee on Interest</span>
-          <span class="info-val">10%</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Accrued Interest</span>
-          <span class="info-val orange" id="accruedInterest">0.000 BTC</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Remaining After Repay</span>
-          <span class="info-val" id="remainingDebt">— BTC</span>
-        </div>
-
-        <button class="action-btn btn-green" onclick="execRepay()">
-          Repay Loan
-        </button>
-      </div>
-
-      <!-- LIQUIDATE TAB -->
-      <div class="tab-content" id="tab-liquidate">
-        <div style="background:rgba(255,61,90,0.05);border:1px solid rgba(255,61,90,0.15);border-radius:8px;padding:12px 14px;margin-bottom:16px;">
-          <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:1px;margin-bottom:4px;">⚠ LIQUIDATION ENGINE</div>
-          <div style="font-family:var(--mono);font-size:11px;color:var(--text3);line-height:1.6;">
-            Liquidate undercollateralized positions. Receive 5% bonus on seized collateral.
-            Health Factor below 1.0 triggers liquidation eligibility.
-          </div>
-        </div>
-
-        <div class="form-group">
-          <div class="form-label">Borrower Address</div>
-          <div class="input-wrap">
-            <input type="text" id="liquidateAddr" placeholder="opt1sq..." style="padding-right:14px;font-size:12px;">
-          </div>
-        </div>
-
-        <button class="action-btn" style="background:var(--bg2);color:var(--text2);border:1px solid var(--border);margin-top:0;margin-bottom:12px;" onclick="checkPosition()">
-          Check Position
-        </button>
-
-        <div class="scan-result" id="scanResult"></div>
-
-        <button class="action-btn btn-red" onclick="execLiquidate()">
-          Liquidate Position
-        </button>
-      </div>
-    </div>
-
-    <!-- MARKETS TABLE -->
-    <div class="panel">
-      <div class="panel-header">
-        <span class="panel-title">MARKETS</span>
-        <span class="panel-badge badge-orange">Bitcoin L1 Native</span>
-      </div>
-      <table class="markets-table">
-        <thead>
-          <tr>
-            <th>Asset</th>
-            <th>Total Supply</th>
-            <th>Supply APY</th>
-            <th>Total Borrow</th>
-            <th>Borrow APR</th>
-            <th>Utilization</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <div class="asset-cell">
-                <div class="asset-icon" style="background:rgba(247,147,26,0.15)">₿</div>
-                <div>
-                  <div class="asset-name">BTC</div>
-                  <div class="asset-sub">Bitcoin</div>
-                </div>
-              </div>
-            </td>
-            <td>
-              <div style="color:var(--text);font-weight:600" id="mktSupply">0.000 BTC</div>
-              <div style="font-size:10px;color:var(--text3)" id="mktSupplyUsd">$0</div>
-            </td>
-            <td style="color:var(--green)">3.42%</td>
-            <td>
-              <div style="color:var(--text)" id="mktBorrow">0.000 BTC</div>
-              <div style="font-size:10px;color:var(--text3)" id="mktBorrowUsd">$0</div>
-            </td>
-            <td style="color:var(--orange)">5.18%</td>
-            <td>
-              <div class="util-bar">
-                <div class="util-bar-bg">
-                  <div class="util-bar-fill" id="utilBar" style="width:0%"></div>
-                </div>
-                <span id="utilPct" style="font-size:11px;color:var(--text2)">0%</span>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
     </div>
   </div>
 
   <!-- RIGHT PANEL -->
-  <div class="right-panel">
-
-    <!-- MY POSITION -->
-    <div class="position-card">
-      <div class="position-header">
-        <span class="position-title">MY POSITION</span>
-        <span class="panel-badge badge-green" id="posStatus">No Position</span>
-      </div>
-      <div class="position-body">
-        <div class="position-metric">
-          <div>
-            <div class="metric-label">Supplied</div>
-            <div class="metric-value" id="posSupplied">0.000</div>
-            <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px">BTC</div>
-          </div>
-          <div style="text-align:right">
-            <div class="metric-sub" id="posSuppliedUsd">$0.00</div>
-            <div style="font-family:var(--mono);font-size:10px;color:var(--green);margin-top:4px">Earning 3.42% APY</div>
-          </div>
-        </div>
-
-        <div class="position-metric">
-          <div>
-            <div class="metric-label">Borrowed</div>
-            <div class="metric-value" id="posBorrowed">0.000</div>
-            <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px">BTC</div>
-          </div>
-          <div style="text-align:right">
-            <div class="metric-sub" id="posBorrowedUsd">$0.00</div>
-            <div style="font-family:var(--mono);font-size:10px;color:var(--orange);margin-top:4px">Paying 5.18% APR</div>
-          </div>
-        </div>
-
-        <div class="position-metric">
-          <div>
-            <div class="metric-label">Borrow Power Used</div>
-            <div class="metric-value" id="posBorrowPower">0%</div>
-          </div>
-          <div style="text-align:right">
-            <div class="metric-sub">Max 75% LTV</div>
-          </div>
-        </div>
-
-        <div style="margin-top:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <span style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1px">HEALTH FACTOR</span>
-            <span style="font-family:var(--display);font-size:24px;letter-spacing:1px;color:var(--green)" id="posHF">∞</span>
-          </div>
-          <div class="hf-bar-bg" style="height:8px">
-            <div class="hf-bar-fill" id="posHFBar" style="width:100%"></div>
-          </div>
-        </div>
-
-        <button class="action-btn btn-green" style="margin-top:16px" onclick="refreshPosition()">
-          Refresh Position
-        </button>
-      </div>
+  <div class="right-panel" id="rightPanel">
+    <div class="panel-tabs">
+      <button class="panel-tab active" onclick="switchTab('info')">Info</button>
+      <button class="panel-tab" onclick="switchTab('trade')">Trade</button>
+      <button class="panel-tab" onclick="switchTab('fractrade')">Fractions</button>
+      <button class="panel-tab" onclick="switchTab('vault')">Vault</button>
     </div>
 
-    <!-- CONTRACT INFO -->
-    <div class="contract-card">
-      <div class="contract-title">Contract Address · OP_NET</div>
-      <div class="contract-addr">opt1sqq3pgljxc4fa44xp7pms9l8qszc8rgvsgyc4m428</div>
-      <div class="contract-features">
-        <span class="feature-tag">DEPOSIT</span>
-        <span class="feature-tag">BORROW</span>
-        <span class="feature-tag">REPAY</span>
-        <span class="feature-tag">LIQUIDATE</span>
-        <span class="feature-tag">75% LTV</span>
-        <span class="feature-tag">5% BONUS</span>
-        <span class="feature-tag">PER-BLOCK APR</span>
+    <!-- TAB: INFO -->
+    <div id="tabInfo" class="action-panel" style="overflow-y:auto;">
+      <div id="selectedNFTDisplay">
+        <!-- DEFAULT STATE -->
+        <div style="padding:40px 16px;text-align:center;">
+          <div style="font-size:48px;margin-bottom:16px;opacity:0.3;">◈</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--text3);line-height:1.6;">
+            Select an NFT from the gallery<br>to view details, trade, or fractionalize.
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- PROTOCOL STATS -->
-    <div class="position-card">
-      <div class="position-header">
-        <span class="position-title">PROTOCOL PARAMS</span>
-      </div>
-      <div class="position-body">
-        <div class="info-row">
-          <span class="info-key">Collateral Factor</span>
-          <span class="info-val green">75%</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Liquidation Threshold</span>
-          <span class="info-val orange">80%</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Liquidation Bonus</span>
-          <span class="info-val yellow">5%</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Interest Model</span>
-          <span class="info-val">Per-Block</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Supply APY</span>
-          <span class="info-val green">3.42%</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Borrow APR</span>
-          <span class="info-val orange">5.18%</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Protocol Fee</span>
-          <span class="info-val">10% of interest</span>
-        </div>
-        <div class="info-row">
-          <span class="info-key">Network</span>
-          <span class="info-val orange">Bitcoin L1 · OP_NET</span>
+      <!-- ACTIVITY FEED -->
+      <div class="activity-feed" id="activityFeed">
+        <div class="activity-title">Live Activity</div>
+        <div id="activityList">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);padding:12px 0;text-align:center;">No activity yet</div>
         </div>
       </div>
     </div>
 
+    <!-- TAB: TRADE NFT -->
+    <div id="tabTrade" class="action-panel" style="display:none;overflow-y:auto;">
+      <div id="tradeContent">
+        <div style="padding:24px 0;text-align:center;font-family:var(--mono);font-size:11px;color:var(--text3);">
+          Select an NFT to trade
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: FRACTION TRADING -->
+    <div id="tabFractrade" class="action-panel" style="display:none;overflow-y:auto;">
+      <div id="fractradeContent">
+        <div style="padding:24px 0;text-align:center;font-family:var(--mono);font-size:11px;color:var(--text3);">
+          Select a fractionalized NFT
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: VAULT (FRACTIONALIZE / RECONSTITUTE) -->
+    <div id="tabVault" class="action-panel" style="display:none;overflow-y:auto;">
+      <div id="vaultContent">
+        <div style="padding:24px 0;text-align:center;font-family:var(--mono);font-size:11px;color:var(--text3);">
+          Select an NFT to fractionalize
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- FOOTER -->
-<footer>
-  <div class="footer-left">
-    BTCLend © 2026 · First Native Lending Protocol on Bitcoin L1 · Powered by OP_NET
+<!-- WALLET MODAL -->
+<div class="modal-overlay" id="walletModal">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" onclick="closeWallet()">✕</button>
+    <div class="modal-title">Connect Wallet</div>
+    <div class="modal-sub">Choose your OP_NET compatible wallet</div>
+    <div class="wallet-option" onclick="connectWallet('opwallet')">
+      <div class="w-icon">⚡</div>
+      <div>
+        <div class="w-name">OP_WALLET</div>
+        <div class="w-desc">Native Bitcoin L1 smart contract wallet</div>
+      </div>
+    </div>
+    <div class="wallet-option" onclick="connectWallet('unisat')">
+      <div class="w-icon">🟠</div>
+      <div>
+        <div class="w-name">UniSat Wallet</div>
+        <div class="w-desc">Bitcoin browser extension wallet</div>
+      </div>
+    </div>
   </div>
-  <div class="footer-right">
-    <a href="https://opnet.org" target="_blank" class="footer-link">OP_NET</a>
-    <a href="https://vibecode.finance" target="_blank" class="footer-link">Vibecode</a>
-    <a href="https://github.com/ceob68/bitcoin-lending" target="_blank" class="footer-link">GitHub</a>
-  </div>
-</footer>
+</div>
 
-<!-- TOAST CONTAINER -->
-<div id="toast"></div>
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">✅</div>
+  <div>
+    <div class="toast-msg" id="toastMsg">Success</div>
+    <div class="toast-sub" id="toastSub"></div>
+  </div>
+</div>
 
 <script>
-// ── CONFIG ────────────────────────────────────────────────────────
-const CONTRACT = 'opt1sqq3pgljxc4fa44xp7pms9l8qszc8rgvsgyc4m428';
-const BTC_PRICE = 84320;
+// ─── STATE ──────────────────────────────────────────────────────────
+const CONTRACT = 'opt1sqqkutp9mqvlz0s9k8n95ye8zjs0c88y5wg8xmh8u';
+let walletConnected = false;
+let walletAddress = null;
+let selectedNFT = null;
+let currentFilter = 'all';
+let activeTab = 'info';
 
-// Method selectors (hex)
-const SEL = {
-  deposit:    0x4c454e44,
-  withdraw:   0x4c454e45,
-  borrow:     0x4c454e46,
-  repay:      0x4c454e47,
-  liquidate:  0x4c454e48,
-  getAccount: 0x4c454e49,
-  getStats:   0x4c454e4a,
-};
+// Sample NFT data (demo — replace with on-chain reads)
+let nfts = [
+  {id:1, name:'BTC Genesis #1', emoji:'₿', bg:'linear-gradient(135deg,#1a1200,#3d2800)', status:'listed', price:'0.5', uriHash:'0x1abc', owner:'opt1sqrabc...', fractionalized:false, fracs:0, sellPrice:0, listedFracs:0, yourFracs:0},
+  {id:2, name:'Satoshi Vision', emoji:'👁', bg:'linear-gradient(135deg,#001a1a,#003d3d)', status:'fractionalized', price:'0', uriHash:'0x2def', owner:'CONTRACT', fractionalized:true, fracs:1000000, sellPrice:'0.00045', listedFracs:250000, yourFracs:0},
+  {id:3, name:'Bitcoin Block 0', emoji:'⛏', bg:'linear-gradient(135deg,#1a0011,#3d0027)', status:'owned', price:'0', uriHash:'0x3ghi', owner:'YOU', fractionalized:false, fracs:0, sellPrice:0, listedFracs:0, yourFracs:0},
+  {id:4, name:'OP_NET Pioneer', emoji:'🔮', bg:'linear-gradient(135deg,#0a0a1a,#1a1a3d)', status:'fractionalized', price:'0', uriHash:'0x4jkl', owner:'CONTRACT', fractionalized:true, fracs:1000000, sellPrice:'0.00012', listedFracs:100000, yourFracs:150000},
+  {id:5, name:'Lightning Forge', emoji:'⚡', bg:'linear-gradient(135deg,#1a1a00,#3d3d00)', status:'listed', price:'1.2', uriHash:'0x5mno', owner:'opt1sqrxyz...', fractionalized:false, fracs:0, sellPrice:0, listedFracs:0, yourFracs:0},
+  {id:6, name:'Halving Memorial', emoji:'✂', bg:'linear-gradient(135deg,#001a0a,#003d1a)', status:'owned', price:'0', uriHash:'0x6pqr', owner:'YOU', fractionalized:false, fracs:0, sellPrice:0, listedFracs:0, yourFracs:0},
+];
 
-// ── STATE ─────────────────────────────────────────────────────────
-let wallet = null;
-let myAddress = null;
-let stats = { totalDeposits: 0, totalBorrows: 0, fees: 0, utilization: 0 };
-let myPos = { deposit: 0, debt: 0, hf: 9999, maxBorrow: 0 };
+const COLORS = ['#F7931A','#8b5cf6','#06b6d4','#00C896','#FF3D5A','#3B82F6','#f59e0b','#10b981'];
 
-// ── WALLET ────────────────────────────────────────────────────────
-async function connectWallet() {
-  try {
-    if (typeof window.opnet !== 'undefined') {
-      wallet = window.opnet;
-      const accounts = await wallet.requestAccounts();
-      myAddress = accounts[0];
-      document.querySelector('.connect-btn').textContent = truncAddr(myAddress);
-      toast('Wallet connected', 'success');
-      await loadStats();
-      await loadMyPosition();
-    } else {
-      toast('OP_WALLET not found — install the extension', 'error');
-    }
-  } catch(e) {
-    toast('Connection failed: ' + e.message, 'error');
+// ─── INIT ────────────────────────────────────────────────────────────
+function init(){
+  renderNFTs();
+  updateStats();
+  animateNumbers();
+  setInterval(tickBlock, 10000);
+}
+
+function updateStats(){
+  const total = nfts.length;
+  const frac = nfts.filter(n=>n.fractionalized).length;
+  const listed = nfts.filter(n=>n.status==='listed').length;
+  document.getElementById('statTotalNFTs').textContent = total;
+  document.getElementById('statFrac').textContent = frac;
+  document.getElementById('statListed').textContent = listed;
+  document.getElementById('cAll').textContent = total;
+  document.getElementById('cListed').textContent = listed;
+  document.getElementById('cFrac').textContent = frac;
+  document.getElementById('cMine').textContent = nfts.filter(n=>n.owner==='YOU').length;
+  document.getElementById('t1').textContent = total;
+  document.getElementById('t2').textContent = frac * 1000000;
+}
+
+// ─── NFT GRID ─────────────────────────────────────────────────────────
+function renderNFTs(filter='all'){
+  const grid = document.getElementById('nftGrid');
+  let filtered = filter==='all' ? nfts :
+    filter==='listed' ? nfts.filter(n=>n.status==='listed') :
+    filter==='fractionalized' ? nfts.filter(n=>n.fractionalized) :
+    nfts.filter(n=>n.owner==='YOU' || n.yourFracs>0);
+
+  if(filtered.length===0){
+    grid.innerHTML=`<div class="empty-state"><div class="empty-icon">◈</div><div class="empty-text">No NFTs in this category.</div></div>`;
+    return;
   }
-}
 
-function truncAddr(addr) {
-  if (!addr) return '';
-  return addr.slice(0,8) + '...' + addr.slice(-6);
-}
+  grid.innerHTML = filtered.map(nft=>{
+    const badge = nft.fractionalized
+      ? `<div class="nft-status-badge badge-frac">FRAC</div>`
+      : nft.status==='listed'
+      ? `<div class="nft-status-badge badge-listed">LISTED</div>`
+      : nft.owner==='YOU'
+      ? `<div class="nft-status-badge badge-owned">OWNED</div>`
+      : '';
 
-// ── OPNET CALL ────────────────────────────────────────────────────
-async function callContract(selector, args = []) {
-  if (!wallet) throw new Error('Connect wallet first');
-  return await wallet.call({
-    contract: CONTRACT,
-    method: selector,
-    args: args,
-  });
-}
+    const priceDisplay = nft.status==='listed'
+      ? `<div><div class="nft-price-label">LIST PRICE</div><div class="nft-price">◈ ${nft.price} BTC</div></div>`
+      : nft.fractionalized
+      ? `<div><div class="nft-price-label">FRAC PRICE</div><div class="nft-price" style="color:var(--purple)">◈ ${nft.sellPrice || '—'}</div></div>`
+      : `<div><div class="nft-price-label">STATUS</div><div class="nft-price" style="color:var(--text3)">NOT LISTED</div></div>`;
 
-// ── LOAD STATS ────────────────────────────────────────────────────
-async function loadStats() {
-  try {
-    const res = await callContract(SEL.getStats);
-    if (res && res.result) {
-      const r = res.result;
-      stats.totalDeposits = Number(r[0] || 0) / 1e8;
-      stats.totalBorrows  = Number(r[1] || 0) / 1e8;
-      stats.fees          = Number(r[2] || 0) / 1e8;
-      stats.utilization   = Number(r[3] || 0);
-    }
-    updateStatsUI();
-  } catch(e) {
-    // Testnet — show zeros
-    updateStatsUI();
-  }
-}
-
-function updateStatsUI() {
-  const td = stats.totalDeposits;
-  const tb = stats.totalBorrows;
-  const avail = Math.max(0, td - tb);
-  const util = td > 0 ? Math.round((tb / td) * 100) : 0;
-
-  el('statSupply').textContent = td.toFixed(6);
-  el('statSupplyUsd').textContent = '$' + (td * BTC_PRICE).toLocaleString(undefined, {maximumFractionDigits: 0});
-  el('statBorrow').textContent = tb.toFixed(6);
-  el('statBorrowUsd').textContent = '$' + (tb * BTC_PRICE).toLocaleString(undefined, {maximumFractionDigits: 0});
-  el('statAvail').textContent = avail.toFixed(6);
-  el('statUtil').textContent = util + '%';
-  el('statFees').textContent = stats.fees.toFixed(6);
-
-  el('mktSupply').textContent = td.toFixed(6) + ' BTC';
-  el('mktSupplyUsd').textContent = '$' + (td * BTC_PRICE).toLocaleString(undefined, {maximumFractionDigits: 0});
-  el('mktBorrow').textContent = tb.toFixed(6) + ' BTC';
-  el('mktBorrowUsd').textContent = '$' + (tb * BTC_PRICE).toLocaleString(undefined, {maximumFractionDigits: 0});
-  el('utilBar').style.width = util + '%';
-  el('utilPct').textContent = util + '%';
-  el('tickerSupply').textContent = td.toFixed(3) + ' BTC';
-  el('tickerUtil').textContent = util + '%';
-}
-
-// ── LOAD MY POSITION ──────────────────────────────────────────────
-async function loadMyPosition() {
-  if (!myAddress) return;
-  try {
-    const res = await callContract(SEL.getAccount, [myAddress]);
-    if (res && res.result) {
-      const r = res.result;
-      myPos.deposit   = Number(r[0] || 0) / 1e8;
-      myPos.debt      = Number(r[1] || 0) / 1e8;
-      myPos.hf        = Number(r[2] || 9999);
-      myPos.maxBorrow = Number(r[3] || 0) / 1e8;
-    }
-  } catch(e) {}
-  updatePositionUI();
-}
-
-function updatePositionUI() {
-  const d = myPos.deposit;
-  const b = myPos.debt;
-  const hf = myPos.hf;
-  const mb = myPos.maxBorrow;
-
-  el('posSupplied').textContent = d.toFixed(6);
-  el('posSuppliedUsd').textContent = '$' + (d * BTC_PRICE).toLocaleString(undefined, {maximumFractionDigits: 0});
-  el('posBorrowed').textContent = b.toFixed(6);
-  el('posBorrowedUsd').textContent = '$' + (b * BTC_PRICE).toLocaleString(undefined, {maximumFractionDigits: 0});
-
-  const powerUsed = mb > 0 ? Math.round((b / mb) * 100) : 0;
-  el('posBorrowPower').textContent = powerUsed + '%';
-
-  const hfDisplay = hf >= 9999 ? '∞' : (hf / 100).toFixed(2);
-  el('posHF').textContent = hfDisplay;
-  el('hfValue').textContent = hfDisplay;
-
-  const hfColor = hf < 100 ? 'var(--red)' : hf < 150 ? 'var(--yellow)' : 'var(--green)';
-  el('posHF').style.color = hfColor;
-  el('hfValue').style.color = hfColor;
-
-  const hfPct = hf >= 9999 ? 100 : Math.min(100, (hf / 200) * 100);
-  el('posHFBar').style.width = hfPct + '%';
-  el('hfBar').style.width = hfPct + '%';
-
-  el('posStatus').textContent = d > 0 ? 'Active' : 'No Position';
-  el('posStatus').className = 'panel-badge ' + (d > 0 ? 'badge-green' : 'badge-orange');
-
-  el('myDeposit').textContent = d.toFixed(6);
-  el('maxBorrowDisplay').textContent = mb.toFixed(6);
-  el('currentDebt').textContent = b.toFixed(6) + ' BTC';
-  el('outstandingDebt').textContent = b.toFixed(6);
-  el('supplyMaxBorrow').textContent = mb.toFixed(6) + ' BTC';
-
-  // Interest estimate
-  const interest = Math.max(0, b - (b / 1.05)); // rough
-  el('accruedInterest').textContent = interest.toFixed(8) + ' BTC';
-}
-
-// ── ACTIONS ───────────────────────────────────────────────────────
-async function execDeposit() {
-  const amt = parseFloat(el('supplyAmount').value);
-  if (!amt || amt <= 0) { toast('Enter a valid amount', 'error'); return; }
-  if (!wallet) { toast('Connect wallet first', 'error'); return; }
-  try {
-    toast('Submitting deposit...', 'info');
-    const satoshis = Math.round(amt * 1e8);
-    await callContract(SEL.deposit, [satoshis]);
-    toast('Deposit submitted! Awaiting confirmation.', 'success');
-    el('supplyAmount').value = '';
-    setTimeout(() => { loadStats(); loadMyPosition(); }, 2000);
-  } catch(e) {
-    toast('Error: ' + e.message, 'error');
-  }
-}
-
-async function execWithdraw() {
-  const amt = parseFloat(el('withdrawAmount').value);
-  if (!amt || amt <= 0) { toast('Enter a valid amount', 'error'); return; }
-  if (!wallet) { toast('Connect wallet first', 'error'); return; }
-  try {
-    toast('Submitting withdrawal...', 'info');
-    const satoshis = Math.round(amt * 1e8);
-    await callContract(SEL.withdraw, [satoshis]);
-    toast('Withdrawal submitted!', 'success');
-    el('withdrawAmount').value = '';
-    setTimeout(() => { loadStats(); loadMyPosition(); }, 2000);
-  } catch(e) {
-    toast('Error: ' + e.message, 'error');
-  }
-}
-
-async function execBorrow() {
-  const amt = parseFloat(el('borrowAmount').value);
-  if (!amt || amt <= 0) { toast('Enter a valid amount', 'error'); return; }
-  if (!wallet) { toast('Connect wallet first', 'error'); return; }
-  try {
-    toast('Submitting borrow...', 'info');
-    const satoshis = Math.round(amt * 1e8);
-    await callContract(SEL.borrow, [satoshis]);
-    toast('Borrow submitted! Monitor your health factor.', 'success');
-    el('borrowAmount').value = '';
-    setTimeout(() => { loadStats(); loadMyPosition(); }, 2000);
-  } catch(e) {
-    toast('Error: ' + e.message, 'error');
-  }
-}
-
-async function execRepay() {
-  const amt = parseFloat(el('repayAmount').value);
-  if (!amt || amt <= 0) { toast('Enter a valid amount', 'error'); return; }
-  if (!wallet) { toast('Connect wallet first', 'error'); return; }
-  try {
-    toast('Submitting repayment...', 'info');
-    const satoshis = Math.round(amt * 1e8);
-    await callContract(SEL.repay, [satoshis]);
-    toast('Repayment submitted!', 'success');
-    el('repayAmount').value = '';
-    setTimeout(() => { loadStats(); loadMyPosition(); }, 2000);
-  } catch(e) {
-    toast('Error: ' + e.message, 'error');
-  }
-}
-
-async function checkPosition() {
-  const addr = el('liquidateAddr').value.trim();
-  if (!addr) { toast('Enter borrower address', 'error'); return; }
-  const scanEl = el('scanResult');
-  scanEl.innerHTML = '<span style="color:var(--text3)">Scanning position...</span>';
-  scanEl.classList.add('visible');
-  try {
-    const res = await callContract(SEL.getAccount, [addr]);
-    if (res && res.result) {
-      const r = res.result;
-      const dep = Number(r[0] || 0) / 1e8;
-      const debt = Number(r[1] || 0) / 1e8;
-      const hf = Number(r[2] || 9999);
-      const hfDisplay = hf >= 9999 ? '∞' : (hf / 100).toFixed(2);
-      const eligible = hf < 100;
-      scanEl.innerHTML = `
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-          <span style="color:var(--text3)">Deposit</span>
-          <span style="color:var(--text)">${dep.toFixed(6)} BTC</span>
+    const fracBar = nft.fractionalized ? `
+      <div class="frac-bar-container">
+        <div class="frac-bar-label">
+          <span>OWNERSHIP DISTRIBUTION</span>
+          <span>${Math.round((nft.yourFracs/1000000)*100)}% YOURS</span>
         </div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-          <span style="color:var(--text3)">Debt</span>
-          <span style="color:var(--orange)">${debt.toFixed(6)} BTC</span>
+        <div class="frac-bar">
+          <div class="frac-bar-fill" style="width:${(nft.yourFracs/1000000)*100}%;background:var(--green)"></div>
+          <div class="frac-bar-fill" style="width:${(nft.listedFracs/1000000)*100}%;background:var(--purple)"></div>
+          <div class="frac-bar-fill" style="width:${((1000000-nft.yourFracs-nft.listedFracs)/1000000)*100}%;background:var(--bg4)"></div>
         </div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-          <span style="color:var(--text3)">Health Factor</span>
-          <span style="color:${eligible ? 'var(--red)' : 'var(--green)'}">${hfDisplay}</span>
+      </div>` : '';
+
+    return `
+      <div class="nft-card ${selectedNFT && selectedNFT.id===nft.id?'selected':''}" onclick="selectNFT(${nft.id})">
+        <div class="nft-art" style="background:${nft.bg}">
+          <span style="position:relative;z-index:1;filter:drop-shadow(0 0 12px rgba(247,147,26,0.6))">${nft.emoji}</span>
+          ${badge}
         </div>
-        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:${eligible ? 'var(--red)' : 'var(--green)'}">
-          ${eligible ? '⚡ ELIGIBLE FOR LIQUIDATION' : '✓ Position is healthy'}
+        <div class="nft-info">
+          <div class="nft-id">TOKEN #${String(nft.id).padStart(4,'0')}</div>
+          <div class="nft-name">${nft.name}</div>
+          <div class="nft-price-row">${priceDisplay}</div>
         </div>
-      `;
-    }
-  } catch(e) {
-    scanEl.innerHTML = '<span style="color:var(--text3)">Unable to fetch — ensure wallet is connected</span>';
+        ${fracBar}
+      </div>`;
+  }).join('');
+}
+
+// ─── SELECT NFT ────────────────────────────────────────────────────────
+function selectNFT(id){
+  selectedNFT = nfts.find(n=>n.id===id);
+  renderNFTs(currentFilter);
+  updateInfoTab();
+  updateTradeTab();
+  updateFracTradeTab();
+  updateVaultTab();
+}
+
+function updateInfoTab(){
+  if(!selectedNFT) return;
+  const nft = selectedNFT;
+  const isOwner = nft.owner==='YOU';
+  const fracPct = nft.yourFracs ? ((nft.yourFracs/1000000)*100).toFixed(2) : 0;
+
+  const ownershipHTML = nft.fractionalized ? `
+    <div class="ownership-section">
+      <div class="ownership-title">Ownership Distribution</div>
+      <div class="ownership-bar">
+        <div class="ownership-segment" style="width:${fracPct}%;background:var(--green)"></div>
+        <div class="ownership-segment" style="width:${((nft.listedFracs/1000000)*100).toFixed(1)}%;background:var(--purple)"></div>
+        <div class="ownership-segment" style="width:${(100-parseFloat(fracPct)-(nft.listedFracs/1000000)*100).toFixed(1)}%;background:var(--bg4)"></div>
+      </div>
+      <div class="ownership-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>You: ${fracPct}%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Listed: ${((nft.listedFracs/1000000)*100).toFixed(1)}%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bg4)"></div>Others</div>
+      </div>
+    </div>` : '';
+
+  document.getElementById('selectedNFTDisplay').innerHTML = `
+    <div class="selected-nft">
+      <div class="selected-nft-art" style="background:${nft.bg}">
+        <span style="font-size:64px;filter:drop-shadow(0 0 16px rgba(247,147,26,0.6))">${nft.emoji}</span>
+      </div>
+      <div class="selected-nft-header">
+        <div>
+          <div class="selected-nft-name">${nft.name}</div>
+          <div class="selected-nft-id">Token #${String(nft.id).padStart(4,'0')} · Bitcoin L1</div>
+        </div>
+        <div class="selected-nft-status ${nft.fractionalized?'badge-frac':nft.status==='listed'?'badge-listed':'badge-owned'}">
+          ${nft.fractionalized?'FRAC':nft.status==='listed'?'LISTED':'OWNED'}
+        </div>
+      </div>
+      ${ownershipHTML}
+      <div class="frac-stats-grid">
+        <div class="frac-stat-box">
+          <div class="label">Token ID</div>
+          <div class="value">#${nft.id}</div>
+        </div>
+        <div class="frac-stat-box">
+          <div class="label">Status</div>
+          <div class="value ${nft.fractionalized?'purple':nft.status==='listed'?'orange':'green'}">${nft.fractionalized?'VAULTED':nft.status.toUpperCase()}</div>
+        </div>
+        <div class="frac-stat-box">
+          <div class="label">Your Fracs</div>
+          <div class="value orange">${nft.yourFracs?nft.yourFracs.toLocaleString():'—'}</div>
+        </div>
+        <div class="frac-stat-box">
+          <div class="label">Total Supply</div>
+          <div class="value">${nft.fractionalized?'1,000,000':'—'}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function updateTradeTab(){
+  if(!selectedNFT) return;
+  const nft = selectedNFT;
+  const isOwner = nft.owner==='YOU';
+  let html = '';
+
+  if(nft.fractionalized){
+    html = `<div class="alert-warning alert-box">⚡ This NFT is fractionalized. Use the Fractions tab to trade shares.</div>`;
+  } else if(nft.status==='listed'){
+    html = `
+      <div class="action-section">
+        <div class="action-section-title">Buy NFT</div>
+        <div class="selected-nft-art" style="background:${nft.bg};height:100px;border-radius:8px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border2)">
+          <span style="font-size:40px">${nft.emoji}</span>
+        </div>
+        <div class="price-info">
+          <div class="price-row"><span class="label">NFT</span><span class="value">${nft.name}</span></div>
+          <div class="price-row"><span class="label">List Price</span><span class="value orange">◈ ${nft.price} BTC</span></div>
+          <div class="price-row"><span class="label">Protocol Fee (1%)</span><span class="value">${(parseFloat(nft.price)*0.01).toFixed(4)} BTC</span></div>
+          <div class="price-row total"><span class="label">Total</span><span class="value">${(parseFloat(nft.price)*1.01).toFixed(4)} BTC</span></div>
+        </div>
+        <button class="btn-green" onclick="buyNFT(${nft.id})">◈ BUY NFT — ${nft.price} BTC</button>
+      </div>`;
+  } else if(isOwner){
+    html = `
+      <div class="action-section">
+        <div class="action-section-title">List NFT for Sale</div>
+        <div class="input-group">
+          <div class="input-label">Sale Price<span>Market: —</span></div>
+          <div class="input-wrap">
+            <input type="number" id="listPrice" placeholder="0.00" step="0.001" min="0">
+            <span class="input-suffix">BTC</span>
+          </div>
+        </div>
+        <div class="price-info">
+          <div class="price-row"><span class="label">You Receive (after fee)</span><span class="value green" id="listReceive">—</span></div>
+          <div class="price-row"><span class="label">Protocol Fee</span><span class="value">1.00%</span></div>
+        </div>
+        <button class="btn-primary" onclick="listNFT(${nft.id})">LIST FOR SALE</button>
+      </div>
+      <div class="action-section">
+        <div class="action-section-title">Transfer NFT</div>
+        <div class="input-group">
+          <div class="input-label">Recipient Address</div>
+          <div class="input-wrap">
+            <input type="text" id="transferAddr" placeholder="opt1sq...">
+          </div>
+        </div>
+        <button class="btn-secondary" onclick="transferNFT(${nft.id})">TRANSFER NFT</button>
+      </div>`;
+
+    // Add listener
+    setTimeout(()=>{
+      const inp = document.getElementById('listPrice');
+      if(inp) inp.addEventListener('input', function(){
+        const v = parseFloat(this.value)||0;
+        const el = document.getElementById('listReceive');
+        if(el) el.textContent = v>0 ? `${(v*0.99).toFixed(4)} BTC` : '—';
+      });
+    },50);
+  } else {
+    html = `<div class="alert-info alert-box">ℹ️ This NFT is not listed for sale. Contact the owner to arrange a purchase.</div>`;
+  }
+
+  document.getElementById('tradeContent').innerHTML = html;
+}
+
+function updateFracTradeTab(){
+  if(!selectedNFT) return;
+  const nft = selectedNFT;
+
+  if(!nft.fractionalized){
+    document.getElementById('fractradeContent').innerHTML = `
+      <div style="padding:24px 0;text-align:center;font-family:var(--mono);font-size:11px;color:var(--text3);">
+        This NFT is not fractionalized.<br><br>
+        <span style="color:var(--text2)">Fractionalize it in the Vault tab<br>to enable fraction trading.</span>
+      </div>`;
+    return;
+  }
+
+  const sellRows = nft.listedFracs > 0 ? `
+    <div class="ob-row sell">
+      <div class="ob-fill" style="width:70%"></div>
+      <span class="price">${nft.sellPrice}</span>
+      <span style="color:var(--text2)">${nft.listedFracs.toLocaleString()}</span>
+      <span style="color:var(--text3)">${(parseFloat(nft.sellPrice)*nft.listedFracs).toFixed(4)}</span>
+    </div>` : '<div style="padding:8px 12px;font-family:var(--mono);font-size:10px;color:var(--text3);text-align:center">No sell orders</div>';
+
+  document.getElementById('fractradeContent').innerHTML = `
+    <div class="action-section">
+      <div class="action-section-title">Fraction Order Book</div>
+      <div class="order-book">
+        <div class="ob-header"><span>PRICE/FRAC</span><span>AMOUNT</span><span>TOTAL BTC</span></div>
+        ${sellRows}
+        <div class="ob-spread">Spread — BTC/FRAC</div>
+      </div>
+    </div>
+
+    <div class="action-section">
+      <div class="action-section-title">Buy Fractions</div>
+      <div class="input-group">
+        <div class="input-label">Amount of Fractions<span>Available: ${nft.listedFracs.toLocaleString()}</span></div>
+        <div class="input-wrap">
+          <input type="number" id="buyFracAmt" placeholder="0" min="1" max="${nft.listedFracs}" oninput="calcFracBuy()">
+          <span class="input-suffix">FRACS</span>
+        </div>
+      </div>
+      <div class="price-info">
+        <div class="price-row"><span class="label">Price/Frac</span><span class="value orange">${nft.sellPrice||'—'} BTC</span></div>
+        <div class="price-row"><span class="label">Total Cost</span><span class="value" id="fracBuyTotal">—</span></div>
+        <div class="price-row"><span class="label">Ownership %</span><span class="value green" id="fracBuyPct">—</span></div>
+        <div class="price-row total"><span class="label">After Fee (1%)</span><span class="value" id="fracBuyFee">—</span></div>
+      </div>
+      <button class="btn-purple" onclick="buyFractions(${nft.id})">BUY FRACTIONS</button>
+    </div>
+
+    <div class="action-section">
+      <div class="action-section-title">Sell Fractions</div>
+      <div class="input-group">
+        <div class="input-label">Fractions to List<span>You Own: ${nft.yourFracs.toLocaleString()}</span></div>
+        <div class="input-wrap">
+          <input type="number" id="sellFracAmt" placeholder="0" min="1" max="${nft.yourFracs}">
+          <button class="max-btn" onclick="document.getElementById('sellFracAmt').value=${nft.yourFracs}">MAX</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">Price per Fraction (BTC)</div>
+        <div class="input-wrap">
+          <input type="number" id="sellFracPrice" placeholder="0.00000" step="0.00001">
+          <span class="input-suffix">BTC</span>
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="listFractions(${nft.id})">LIST FRACTIONS</button>
+    </div>`;
+}
+
+function updateVaultTab(){
+  if(!selectedNFT) return;
+  const nft = selectedNFT;
+
+  if(nft.fractionalized){
+    const pct = nft.yourFracs ? ((nft.yourFracs/1000000)*100).toFixed(2) : 0;
+    const canReconstitute = nft.yourFracs >= 1000000;
+
+    document.getElementById('vaultContent').innerHTML = `
+      <div class="action-section">
+        <div class="action-section-title">Vault Status</div>
+        <div class="alert-success alert-box">✅ NFT is vaulted — ${(1000000).toLocaleString()} fractions minted.</div>
+        <div class="reconstitute-progress">
+          <div class="recon-header">
+            <div class="recon-title">Your Reconstitution Progress</div>
+            <div class="recon-pct">${pct}%</div>
+          </div>
+          <div class="recon-bar">
+            <div class="recon-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="recon-note">Need 100% of fractions (1,000,000) to reconstitute NFT</div>
+        </div>
+        <div class="frac-stats-grid">
+          <div class="frac-stat-box">
+            <div class="label">You Hold</div>
+            <div class="value purple">${nft.yourFracs.toLocaleString()}</div>
+          </div>
+          <div class="frac-stat-box">
+            <div class="label">Need More</div>
+            <div class="value">${(1000000-nft.yourFracs).toLocaleString()}</div>
+          </div>
+        </div>
+        <button class="btn-purple" onclick="reconstituteNFT(${nft.id})" ${canReconstitute?'':'disabled'}>
+          ${canReconstitute ? '◈ RECONSTITUTE NFT' : `NEED ${(1000000-nft.yourFracs).toLocaleString()} MORE FRACS`}
+        </button>
+      </div>`;
+  } else if(nft.owner==='YOU'){
+    document.getElementById('vaultContent').innerHTML = `
+      <div class="action-section">
+        <div class="action-section-title">Fractionalize NFT</div>
+        <div class="selected-nft-art" style="background:${nft.bg};height:100px;border-radius:8px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border2)">
+          <span style="font-size:40px">${nft.emoji}</span>
+        </div>
+        <div class="alert-info alert-box">ℹ️ Fractionalizing deposits your NFT into the vault and mints 1,000,000 fraction tokens. You receive all fractions and can sell them.</div>
+        <div class="price-info">
+          <div class="price-row"><span class="label">NFT</span><span class="value">${nft.name}</span></div>
+          <div class="price-row"><span class="label">Fractions to Mint</span><span class="value orange">1,000,000</span></div>
+          <div class="price-row"><span class="label">You Receive</span><span class="value green">100% of Supply</span></div>
+          <div class="price-row"><span class="label">Reconstitution</span><span class="value">Burn 100% to redeem</span></div>
+        </div>
+        <button class="btn-purple" onclick="fractionalizeNFT(${nft.id})">◈ FRACTIONALIZE NFT</button>
+      </div>`;
+  } else {
+    document.getElementById('vaultContent').innerHTML = `
+      <div style="padding:24px 0;text-align:center;font-family:var(--mono);font-size:11px;color:var(--text3);">
+        You don't own this NFT.<br>You cannot fractionalize it.
+      </div>`;
   }
 }
 
-async function execLiquidate() {
-  const addr = el('liquidateAddr').value.trim();
-  if (!addr) { toast('Enter borrower address', 'error'); return; }
-  if (!wallet) { toast('Connect wallet first', 'error'); return; }
-  try {
-    toast('Submitting liquidation...', 'info');
-    await callContract(SEL.liquidate, [addr]);
-    toast('Liquidation submitted! Collateral + 5% bonus incoming.', 'success');
-    setTimeout(() => { loadStats(); loadMyPosition(); }, 2000);
-  } catch(e) {
-    toast('Error: ' + e.message, 'error');
-  }
+// ─── ACTIONS ─────────────────────────────────────────────────────────
+function buyNFT(id){
+  if(!walletConnected){showToast('⚠️','Connect wallet first','');return;}
+  const nft = nfts.find(n=>n.id===id);
+  nft.owner='YOU'; nft.status='owned';
+  showToast('✅',`Bought ${nft.name}`,`◈ ${nft.price} BTC · tx pending`);
+  addActivity('🟢','act-buy',`Bought ${nft.name}`,`${nft.price} BTC`);
+  selectNFT(id);
+}
+function listNFT(id){
+  if(!walletConnected){showToast('⚠️','Connect wallet first','');return;}
+  const price = document.getElementById('listPrice')?.value;
+  if(!price||parseFloat(price)<=0){showToast('⚠️','Enter a valid price','');return;}
+  const nft = nfts.find(n=>n.id===id);
+  nft.status='listed'; nft.price=price;
+  showToast('✅',`${nft.name} listed`,`◈ ${price} BTC`);
+  addActivity('🔵','act-sell',`Listed ${nft.name}`,`${price} BTC`);
+  updateStats(); selectNFT(id);
+}
+function transferNFT(id){
+  if(!walletConnected){showToast('⚠️','Connect wallet first','');return;}
+  const addr = document.getElementById('transferAddr')?.value;
+  if(!addr){showToast('⚠️','Enter recipient address','');return;}
+  const nft = nfts.find(n=>n.id===id);
+  nft.owner=addr; nft.status='unlisted';
+  showToast('✅',`${nft.name} transferred`,addr.slice(0,12)+'...');
+  updateStats(); selectNFT(id);
+}
+function fractionalizeNFT(id){
+  if(!walletConnected){showToast('⚠️','Connect wallet first','');return;}
+  const nft = nfts.find(n=>n.id===id);
+  nft.fractionalized=true; nft.status='fractionalized';
+  nft.owner='CONTRACT'; nft.fracs=1000000;
+  nft.yourFracs=1000000; nft.sellPrice='0';
+  showToast('✅',`${nft.name} fractionalized`,`1,000,000 fractions minted → you`);
+  addActivity('🟣','act-frac',`Fractionalized ${nft.name}`,'1,000,000 FRACS');
+  document.getElementById('statFrac').textContent = parseInt(document.getElementById('statFrac').textContent||0)+1;
+  selectNFT(id);
+}
+function reconstituteNFT(id){
+  if(!walletConnected){showToast('⚠️','Connect wallet first','');return;}
+  const nft = nfts.find(n=>n.id===id);
+  if(nft.yourFracs < 1000000){showToast('⚠️','Need 1,000,000 fractions','Currently have '+nft.yourFracs.toLocaleString());return;}
+  nft.fractionalized=false; nft.status='owned';
+  nft.owner='YOU'; nft.fracs=0; nft.yourFracs=0;
+  showToast('✅',`${nft.name} reconstituted`,'NFT returned to your wallet');
+  addActivity('🟠','act-mint',`Reconstituted ${nft.name}`,'100% fracs burned');
+  updateStats(); selectNFT(id);
+}
+function buyFractions(id){
+  if(!walletConnected){showToast('⚠️','Connect wallet first','');return;}
+  const amt = parseInt(document.getElementById('buyFracAmt')?.value||0);
+  if(!amt||amt<=0){showToast('⚠️','Enter fraction amount','');return;}
+  const nft = nfts.find(n=>n.id===id);
+  if(amt>nft.listedFracs){showToast('⚠️','Not enough fractions listed','');return;}
+  nft.yourFracs+=amt; nft.listedFracs-=amt;
+  showToast('✅',`Bought ${amt.toLocaleString()} fracs`,`${nft.name} · ${((amt/1000000)*100).toFixed(2)}% ownership`);
+  addActivity('🟢','act-buy',`Bought ${amt.toLocaleString()} fracs of ${nft.name}`,`${(parseFloat(nft.sellPrice)*amt).toFixed(4)} BTC`);
+  selectNFT(id);
+}
+function listFractions(id){
+  if(!walletConnected){showToast('⚠️','Connect wallet first','');return;}
+  const amt = parseInt(document.getElementById('sellFracAmt')?.value||0);
+  const price = parseFloat(document.getElementById('sellFracPrice')?.value||0);
+  if(!amt||amt<=0){showToast('⚠️','Enter amount','');return;}
+  if(!price||price<=0){showToast('⚠️','Enter price','');return;}
+  const nft = nfts.find(n=>n.id===id);
+  if(amt>nft.yourFracs){showToast('⚠️','Insufficient fractions','');return;}
+  nft.listedFracs+=amt; nft.yourFracs-=amt; nft.sellPrice=price.toFixed(5);
+  showToast('✅',`Listed ${amt.toLocaleString()} fracs`,`${price.toFixed(5)} BTC/frac`);
+  addActivity('🟣','act-frac',`Listed ${amt.toLocaleString()} fracs of ${nft.name}`,`${price.toFixed(5)} BTC/frac`);
+  selectNFT(id);
 }
 
-async function refreshPosition() {
-  await loadStats();
-  await loadMyPosition();
-  toast('Position refreshed', 'success');
+function calcFracBuy(){
+  const nft = selectedNFT; if(!nft) return;
+  const amt = parseInt(document.getElementById('buyFracAmt')?.value||0);
+  if(!amt) return;
+  const total = parseFloat(nft.sellPrice)*amt;
+  const fee = total*0.01;
+  const pct = ((amt/1000000)*100).toFixed(4);
+  const t = document.getElementById('fracBuyTotal');
+  const p = document.getElementById('fracBuyPct');
+  const f = document.getElementById('fracBuyFee');
+  if(t) t.textContent = total.toFixed(6)+' BTC';
+  if(p) p.textContent = pct+'%';
+  if(f) f.textContent = (total+fee).toFixed(6)+' BTC';
 }
 
-// ── UI HELPERS ────────────────────────────────────────────────────
-function switchTab(name) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  event.target.classList.add('active');
-  el('tab-' + name).classList.add('active');
-}
-
-function setMax(inputId) {
-  const map = {
-    supplyAmount: 0,
-    withdrawAmount: myPos.deposit,
-    borrowAmount: myPos.maxBorrow,
-    repayAmount: myPos.debt,
+// ─── MINT FLOW ─────────────────────────────────────────────────────────
+function mintNewNFT(){
+  if(!walletConnected){showToast('⚠️','Connect wallet first','');return;}
+  const name = document.getElementById('mintName')?.value;
+  if(!name){showToast('⚠️','Enter NFT name','');return;}
+  const emojis = ['₿','⚡','🔮','⛏','✨','🌐','◈','△','◎'];
+  const grads = [
+    'linear-gradient(135deg,#1a1200,#3d2800)',
+    'linear-gradient(135deg,#001a1a,#003d3d)',
+    'linear-gradient(135deg,#1a0011,#3d0027)',
+    'linear-gradient(135deg,#0a0a1a,#1a1a3d)',
+    'linear-gradient(135deg,#1a1a00,#3d3d00)',
+  ];
+  const newNFT = {
+    id: nfts.length+1,
+    name: name,
+    emoji: emojis[Math.floor(Math.random()*emojis.length)],
+    bg: grads[Math.floor(Math.random()*grads.length)],
+    status: 'owned', price: '0',
+    uriHash: '0x'+Math.random().toString(16).slice(2,10),
+    owner: 'YOU',
+    fractionalized: false, fracs: 0, sellPrice: 0,
+    listedFracs: 0, yourFracs: 0
   };
-  el(inputId).value = (map[inputId] || 0).toFixed(8);
-  updateBorrowPreview();
+  nfts.push(newNFT);
+  showToast('✅',`Minted: ${name}`,`Token #${String(newNFT.id).padStart(4,'0')}`);
+  addActivity('🟠','act-mint',`Minted ${name}`,`Token #${newNFT.id}`);
+  updateStats();
+  renderNFTs(currentFilter);
+  selectNFT(newNFT.id);
+  switchView('gallery');
 }
 
-function updateBorrowPreview() {
-  const amt = parseFloat(el('borrowAmount')?.value || 0);
-  if (amt && myPos.maxBorrow > 0) {
-    const newDebt = myPos.debt + amt;
-    const newHF = myPos.deposit > 0
-      ? (myPos.deposit * 0.8) / newDebt
-      : 9999;
-    const hfDisplay = newHF > 99 ? '∞' : newHF.toFixed(2);
-    el('hfValue').textContent = hfDisplay;
+// ─── VIEW SWITCHING ───────────────────────────────────────────────────
+function switchView(view){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  event?.target?.classList.add('active');
+
+  const galleryView = document.getElementById('galleryView');
+  const rightPanel = document.getElementById('rightPanel');
+
+  if(view==='mint'){
+    galleryView.innerHTML = `
+      <div class="filter-bar" style="border-bottom:1px solid var(--border2);">
+        <span class="filter-title">Mint New NFT</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">Bitcoin L1 · OP_721</span>
+      </div>
+      <div style="padding:32px 24px;max-width:480px;">
+        <div class="mint-nft-art" onclick="this.style.background='rgba(247,147,26,0.06)'">
+          <div class="icon">🖼</div>
+          <div class="text">CLICK TO PREVIEW ART</div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--text3)">Metadata stored via URI hash</div>
+        </div>
+        <div class="action-section">
+          <div class="action-section-title">NFT Details</div>
+          <div class="input-group">
+            <div class="input-label">NFT Name</div>
+            <div class="input-wrap"><input type="text" id="mintName" placeholder="e.g. Bitcoin Genesis #1"></div>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Metadata URI Hash (optional)</div>
+            <div class="input-wrap"><input type="text" id="mintUri" placeholder="0x... IPFS/Arweave hash"></div>
+          </div>
+        </div>
+        <div class="price-info" style="margin-bottom:16px;">
+          <div class="price-row"><span class="label">Standard</span><span class="value">OP_721 — Bitcoin L1</span></div>
+          <div class="price-row"><span class="label">Fractions Available</span><span class="value orange">1,000,000 per NFT</span></div>
+          <div class="price-row"><span class="label">Network</span><span class="value green">OP_NET · Bitcoin L1</span></div>
+          <div class="price-row total"><span class="label">Gas</span><span class="value">~2,000 sat</span></div>
+        </div>
+        <button class="btn-primary" onclick="mintNewNFT()">◈ MINT NFT ON BITCOIN L1</button>
+        <button class="btn-secondary" onclick="switchView('gallery');renderNFTs('all')">← BACK TO GALLERY</button>
+      </div>`;
+    rightPanel.style.display='none';
+  } else if(view==='portfolio'){
+    const myNFTs = nfts.filter(n=>n.owner==='YOU'||n.yourFracs>0);
+    galleryView.innerHTML = `
+      <div class="filter-bar">
+        <span class="filter-title">My Portfolio</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">${myNFTs.length} assets</span>
+      </div>
+      <div class="nft-grid" id="nftGrid">
+        ${myNFTs.length===0?`<div class="empty-state"><div class="empty-icon">◈</div><div class="empty-text">No assets yet.<br>Mint or buy an NFT to start.</div></div>`
+        :myNFTs.map(nft=>`
+          <div class="nft-card" onclick="selectNFT(${nft.id});switchView('gallery')">
+            <div class="nft-art" style="background:${nft.bg}">
+              <span style="position:relative;z-index:1;filter:drop-shadow(0 0 12px rgba(247,147,26,0.6))">${nft.emoji}</span>
+              ${nft.fractionalized?'<div class="nft-status-badge badge-frac">FRAC</div>':nft.owner==='YOU'?'<div class="nft-status-badge badge-owned">OWNED</div>':''}
+            </div>
+            <div class="nft-info">
+              <div class="nft-id">TOKEN #${String(nft.id).padStart(4,'0')}</div>
+              <div class="nft-name">${nft.name}</div>
+              <div class="nft-price-row">
+                <div><div class="nft-price-label">${nft.fractionalized?'YOUR FRACS':'STATUS'}</div>
+                <div class="nft-price" style="color:${nft.fractionalized?'var(--purple)':'var(--green)'}">${nft.fractionalized?nft.yourFracs.toLocaleString():'FULL OWNER'}</div></div>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    rightPanel.style.display='flex';
+  } else {
+    // Gallery
+    galleryView.innerHTML = `
+      <div class="filter-bar">
+        <span class="filter-title">Filter</span>
+        <button class="filter-btn active" onclick="filterNFTs('all',this)">All <span class="filter-count" id="cAll">${nfts.length}</span></button>
+        <button class="filter-btn" onclick="filterNFTs('listed',this)">Listed <span class="filter-count" id="cListed">${nfts.filter(n=>n.status==='listed').length}</span></button>
+        <button class="filter-btn" onclick="filterNFTs('fractionalized',this)">Fractionalized <span class="filter-count" id="cFrac">${nfts.filter(n=>n.fractionalized).length}</span></button>
+        <button class="filter-btn" onclick="filterNFTs('owned',this)">Mine <span class="filter-count" id="cMine">${nfts.filter(n=>n.owner==='YOU').length}</span></button>
+        <div class="filter-spacer"></div>
+        <select class="sort-select" onchange="sortNFTs(this.value)">
+          <option value="recent">Most Recent</option>
+          <option value="price_asc">Price: Low→High</option>
+          <option value="price_desc">Price: High→Low</option>
+          <option value="fracs">Most Fractionalized</option>
+        </select>
+      </div>
+      <div class="nft-grid" id="nftGrid"></div>`;
+    rightPanel.style.display='flex';
+    renderNFTs(currentFilter);
   }
 }
 
-function el(id) { return document.getElementById(id); }
+function filterNFTs(filter, btn){
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderNFTs(filter);
+}
 
-// ── TOAST ─────────────────────────────────────────────────────────
-function toast(msg, type = 'info') {
-  const container = el('toast');
+function sortNFTs(val){
+  if(val==='price_asc') nfts.sort((a,b)=>parseFloat(a.price||0)-parseFloat(b.price||0));
+  else if(val==='price_desc') nfts.sort((a,b)=>parseFloat(b.price||0)-parseFloat(a.price||0));
+  else if(val==='fracs') nfts.sort((a,b)=>b.fracs-a.fracs);
+  else nfts.sort((a,b)=>b.id-a.id);
+  renderNFTs(currentFilter);
+}
+
+function switchTab(tab){
+  activeTab = tab;
+  document.querySelectorAll('.panel-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('[id^="tab"]').forEach(t=>t.style.display='none');
+  event?.target?.classList.add('active');
+  const el = document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1));
+  if(el) el.style.display='block';
+}
+
+// ─── WALLET ────────────────────────────────────────────────────────────
+function openWallet(){ document.getElementById('walletModal').classList.add('open'); }
+function closeWallet(){ document.getElementById('walletModal').classList.remove('open'); }
+function connectWallet(type){
+  walletConnected=true;
+  walletAddress='opt1sqr'+Math.random().toString(36).slice(2,8)+'...';
+  closeWallet();
+  document.querySelector('.connect-btn').textContent = walletAddress;
+  document.querySelector('.connect-btn').style.background = 'rgba(0,200,150,0.15)';
+  document.querySelector('.connect-btn').style.color = 'var(--green)';
+  document.querySelector('.connect-btn').style.boxShadow = '0 0 16px rgba(0,200,150,0.2)';
+  showToast('✅','Wallet Connected',walletAddress);
+}
+
+// ─── ACTIVITY ──────────────────────────────────────────────────────────
+function addActivity(icon, cls, action, detail){
+  const list = document.getElementById('activityList');
+  if(!list) return;
+  const existing = list.querySelector('[data-empty]');
+  if(existing) existing.remove();
+  const now = new Date();
+  const time = now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
   const item = document.createElement('div');
-  item.className = 'toast-item ' + type;
-  item.innerHTML = `<div class="toast-dot"></div><span>${msg}</span>`;
-  container.appendChild(item);
-  setTimeout(() => {
-    item.style.animation = 'slideOut 0.3s ease forwards';
-    setTimeout(() => item.remove(), 300);
-  }, 4000);
+  item.className='activity-item';
+  item.innerHTML=`
+    <div class="activity-icon ${cls}">${icon}</div>
+    <div class="activity-body">
+      <div class="activity-action">${action}</div>
+      <div class="activity-detail">${detail}</div>
+    </div>
+    <div class="activity-time">${time}</div>`;
+  list.prepend(item);
+  if(list.children.length>8) list.lastChild.remove();
 }
 
-// ── PRICE TICKER ──────────────────────────────────────────────────
-function animatePrice() {
-  const base = 84320;
-  const variation = (Math.random() - 0.5) * 200;
-  const price = (base + variation).toFixed(0);
-  el('btcPrice').textContent = '$' + Number(price).toLocaleString();
+// ─── TOAST ─────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(icon, msg, sub){
+  clearTimeout(toastTimer);
+  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toastSub').textContent=sub;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
 }
 
-// ── INIT ──────────────────────────────────────────────────────────
-window.addEventListener('load', () => {
-  updateStatsUI();
-  updatePositionUI();
-  setInterval(animatePrice, 5000);
+// ─── UTILS ─────────────────────────────────────────────────────────────
+function animateNumbers(){
+  let block = 878241;
+  let btc = 84231;
+  setInterval(()=>{
+    btc += (Math.random()-0.5)*50;
+    document.getElementById('statBtcPrice').textContent='$'+Math.round(btc).toLocaleString();
+    document.getElementById('btcPrice').textContent='$'+Math.round(btc).toLocaleString();
+  },5000);
+}
+function tickBlock(){
+  let current = parseInt(document.getElementById('blockNum').textContent.replace(/,/g,''))||878241;
+  current++;
+  document.getElementById('blockNum').textContent=current.toLocaleString();
+}
 
-  // Input listeners
-  document.getElementById('borrowAmount')?.addEventListener('input', updateBorrowPreview);
-  document.getElementById('repayAmount')?.addEventListener('input', () => {
-    const amt = parseFloat(el('repayAmount').value || 0);
-    const remaining = Math.max(0, myPos.debt - amt);
-    el('remainingDebt').textContent = remaining.toFixed(6) + ' BTC';
-  });
-  document.getElementById('supplyAmount')?.addEventListener('input', () => {
-    const amt = parseFloat(el('supplyAmount').value || 0);
-    el('supplyMaxBorrow').textContent = (amt * 0.75).toFixed(6) + ' BTC';
-  });
-});
+// ─── BOOT ─────────────────────────────────────────────────────────────
+init();
 </script>
+
+<!-- FOOTER -->
+<div style="background:var(--bg1);border-top:1px solid var(--border2);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:5;">
+  <div style="font-family:var(--mono);font-size:10px;color:var(--text3)">
+    FracMarket © 2026 · First NFT Fractional Marketplace on Bitcoin L1 · Powered by OP_NET
+  </div>
+  <div style="display:flex;gap:16px;font-family:var(--mono);font-size:10px;">
+    <span style="color:var(--text3)">CONTRACT: <span style="color:var(--orange)">opt1sqqkutp9mqvlz0s9k8n95ye8zjs0c88y5wg8xmh8u</span></span>
+    <a href="https://opnet.org" target="_blank" style="color:var(--text3);text-decoration:none;" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--text3)'">OP_NET</a>
+    <a href="https://vibecode.finance" target="_blank" style="color:var(--text3);text-decoration:none;" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--text3)'">VIBECODE</a>
+    <a href="https://github.com/ceob68/bitcoin-fracmarket" target="_blank" style="color:var(--text3);text-decoration:none;" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--text3)'">GITHUB</a>
+  </div>
+</div>
+
 </body>
 </html>

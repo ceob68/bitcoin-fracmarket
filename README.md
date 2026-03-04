@@ -1,32 +1,19 @@
-# BTCLend — First Native Lending Protocol on Bitcoin L1
+# FracMarket — Bitcoin L1 NFT Fractional Marketplace
 
-The first full lending protocol deployed natively on Bitcoin L1 via OP_NET.
+First NFT Fractional Marketplace on Bitcoin L1. Mint, buy, sell NFTs and fractionalize them into 1,000,000 tradeable shares. Reconstitute by collecting 100% of fractions.
 
 ## Contract
-- **Network:** Bitcoin L1 (OP_NET)
-- **Address:** `opt1sqq3pgljxc4fa44xp7pms9l8qszc8rgvsgyc4m428`
+`opt1sqqkutp9mqvlz0s9k8n95ye8zjs0c88y5wg8xmh8u`
 
 ## Features
-- Supply BTC and earn yield (3.42% APY)
-- Borrow against collateral (75% LTV)
-- Per-block interest accrual
-- Liquidation engine with 5% bonus
-- Real-time health factor monitoring
-- 80% liquidation threshold
-
-## Protocol Parameters
-| Parameter | Value |
-|---|---|
-| Collateral Factor | 75% LTV |
-| Liquidation Threshold | 80% |
-| Liquidation Bonus | 5% |
-| Supply APY | ~3.42% |
-| Borrow APR | ~5.18% |
-| Protocol Fee | 10% of interest |
+- Mint OP_721 NFTs on Bitcoin L1
+- List & buy full NFTs
+- Fractionalize NFT → 1,000,000 fraction tokens
+- Trade fractions (buy/sell with order book)
+- Reconstitute NFT by burning 100% of fractions
+- Ownership distribution visualization
 
 ## Stack
-- Smart Contract: AssemblyScript compiled to WASM
-- Runtime: @btc-vision/btc-runtime
-- Frontend: Vanilla HTML/CSS/JS
-
-## Built for Vibecode Challenge Week 3 — OP_NET
+- Smart Contract: AssemblyScript → WASM · OP_NET
+- Frontend: HTML/CSS/JS · Single file
+- Network: Bitcoin L1

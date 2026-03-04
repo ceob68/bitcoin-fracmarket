@@ -1,9 +1,9 @@
 import { Blockchain } from '@btc-vision/btc-runtime/runtime';
 import { revertOnError } from '@btc-vision/btc-runtime/runtime/abort/abort';
-import { BTCLending } from './contracts/BTCLending';
+import { FracMarket } from './contracts/FracMarket';
 
-Blockchain.contract = (): BTCLending => {
-    return new BTCLending();
+Blockchain.contract = (): FracMarket => {
+    return new FracMarket();
 };
 
 export * from '@btc-vision/btc-runtime/runtime/exports';

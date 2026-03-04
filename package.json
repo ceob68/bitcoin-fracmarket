@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "First full lending protocol on Bitcoin L1 via OP_NET",
   "scripts": {
-    "build:lending": "asc src/index.ts --target lending --measure --uncheckedBehavior never"
+    "build:lending": "asc src/index.ts --target lending --measure --uncheckedBehavior never",
+    "build:fracmarket": "asc src/index.ts --config asconfig.json --target fracmarket"
   },
   "dependencies": {
     "@btc-vision/as-bignum": "*",
